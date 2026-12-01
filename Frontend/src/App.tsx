@@ -1,32 +1,35 @@
-import { useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useEffect, useMemo, useState } from 'react';
 import { FluentProvider, createDarkTheme, createLightTheme, type BrandVariants } from '@fluentui/react-components';
 import { Navigate, Route, Routes } from 'react-router-dom';
 import { AuthProvider, useAuth } from './auth/AuthContext';
 import { AppShell } from './components/AppShell';
 import { FullPageLoader } from './components/FullPageLoader';
-import {
-  SimpleExpensesPage,
-} from './pages/SimpleFinancePages';
-import { CreateAccountPage, LoginPage } from './pages/AuthPages';
 import { ThemeContext } from './theme/ThemeContext';
-import { PiggyBankPage } from './pages/PiggyBankPage';
-import { IncomePage } from './pages/IncomePage';
-import { DashboardPage } from './pages/DashboardPage';
-import { RecordsPage } from './pages/RecordsPage';
-import { SettingsPage } from './pages/SettingsPage';
-import { ReportsPage } from './pages/ReportsPage';
-import { InterestCutPage } from './pages/InterestCutPage';
+
+
+const SimpleExpensesPage = lazy(() => import('./pages/SimpleFinancePages').then((module) => ({ default: module.SimpleExpensesPage })));
+const CreateAccountPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.CreateAccountPage })));
+const LoginPage = lazy(() => import('./pages/AuthPages').then((module) => ({ default: module.LoginPage })));
+const PiggyBankPage = lazy(() => import('./pages/PiggyBankPage').then((module) => ({ default: module.PiggyBankPage })));
+const IncomePage = lazy(() => import('./pages/IncomePage').then((module) => ({ default: module.IncomePage })));
+const DashboardPage = lazy(() => import('./pages/DashboardPage').then((module) => ({ default: module.DashboardPage })));
+const RecordsPage = lazy(() => import('./pages/RecordsPage').then((module) => ({ default: module.RecordsPage })));
+const SettingsPage = lazy(() => import('./pages/SettingsPage').then((module) => ({ default: module.SettingsPage })));
+const ReportsPage = lazy(() => import('./pages/ReportsPage').then((module) => ({ default: module.ReportsPage })));
+const InterestCutPage = lazy(() => import('./pages/InterestCutPage').then((module) => ({ default: module.InterestCutPage })));
+
 
 const brandRamp: BrandVariants = {
-  10: '#050b17', 20: '#101c32', 30: '#172c4d', 40: '#1b3b69', 50: '#1d4789', 60: '#1f4b99',
-  70: '#315da8', 80: '#456fb5', 90: '#5981c1', 100: '#6f94cd', 110: '#85a7d8',
-  120: '#9bb9e2', 130: '#b2cbea', 140: '#c9dcf2', 150: '#e1edf9', 160: '#f5f9fe',
+  10: '#123d31', 20: '#17513f', 30: '#1b634b', 40: '#1d7456', 50: '#208461', 60: '#2b936d',
+  70: '#3da17b', 80: '#54af8a', 90: '#6cbd9b', 100: '#87c9ab', 110: '#9ed4b9',
+  120: '#b5dfc8', 130: '#cbe9d7', 140: '#ddf0e3', 150: '#edf7ef', 160: '#f7fbf7',
 };
 
 export default function App() {
+  localStorage.removeItem('ghost-finance-hide-amounts');
   const [appearance, setAppearanceState] = useState<'light' | 'dark' | 'system'>(() => {
     const saved = localStorage.getItem('ghost-finance-appearance');
-    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'dark';
+    return saved === 'light' || saved === 'dark' || saved === 'system' ? saved : 'light';
   });
   const [systemDark, setSystemDark] = useState(() => window.matchMedia('(prefers-color-scheme: dark)').matches);
 
@@ -70,7 +73,7 @@ function AuthRoutes() {
     );
   }
 
-  return <Routes>
+  return <Suspense fallback={<FullPageLoader message="Cargando módulo…" />}><Routes>
     <Route path="/login" element={user ? <Navigate to="/" replace /> : <LoginPage />} />
     <Route path="/create-account" element={user ? <Navigate to="/" replace /> : <CreateAccountPage />} />
     <Route element={user ? <AppShell /> : <Navigate to="/login" replace />}>
@@ -92,5 +95,5 @@ function AuthRoutes() {
       <Route path="/settings" element={<SettingsPage />} />
     </Route>
     <Route path="*" element={<Navigate to="/" replace />} />
-  </Routes>;
+  </Routes></Suspense>;
 }

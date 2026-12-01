@@ -12,6 +12,7 @@ use App\Models\Reserve;
 use App\Models\MonthlyDebtHistory;
 use App\Models\Budget;
 use App\Models\Expense;
+use App\Services\DebtPayPeriodHistory;
 use App\Services\MoneyFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
@@ -19,6 +20,11 @@ use Illuminate\Support\Facades\Cache;
 
 class DashboardController extends Controller
 {
+    public function debtPayPeriodHistory(Request $request, DebtPayPeriodHistory $history): JsonResponse
+    {
+        return response()->json(['data' => $history->forUser($request->user())]);
+    }
+
     public function debtHistory(Request $request): JsonResponse
     {
         $user = $request->user();

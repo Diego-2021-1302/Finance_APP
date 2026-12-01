@@ -118,7 +118,7 @@ function AuthCard({ children }: { children: ReactNode }) {
             fontSize: '22px',
             fontWeight: 850,
             letterSpacing: '-0.03em',
-            background: 'linear-gradient(135deg, #00d2ff 0%, #38bdf8 100%)',
+            background: 'var(--color-primary)',
             WebkitBackgroundClip: 'text',
             WebkitTextFillColor: 'transparent',
             textTransform: 'uppercase',

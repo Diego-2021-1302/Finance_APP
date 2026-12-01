@@ -6,6 +6,7 @@ use App\Actions\RecordDebtPayment;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\IncreaseDebtBalanceRequest;
 use App\Http\Requests\StoreDebtPaymentRequest;
+use App\Http\Requests\StoreCreditCardChargeRequest;
 use App\Http\Requests\StoreDebtRequest;
 use App\Http\Requests\UpdateDebtMinimumPaymentRequest;
 use App\Models\Account;
@@ -16,6 +17,7 @@ use App\Models\DebtBalanceMovement;
 use App\Models\User;
 use App\Services\CardPaymentSchedule;
 use App\Services\LoanPaymentSchedule;
+use App\Support\CreditCardChargeTypes;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -157,7 +159,7 @@ class DebtController extends Controller
                 }
             }
 
-            DebtBalanceMovement::query()->create([
+            $movement = DebtBalanceMovement::query()->create([
                 'user_id' => $user->id,
                 'debt_id' => $debt->id,
                 'account_id' => $cardAccount?->id,
@@ -263,7 +265,20 @@ class DebtController extends Controller
                 ];
             }
 
+            $balanceAdjustment = bcsub((string) $validated['outstanding_amount'], (string) $record->outstanding_amount, 2);
             $record->update($attributes);
+
+            if (bccomp($balanceAdjustment, '0.00', 2) !== 0) {
+                DebtBalanceMovement::query()->create([
+                    'user_id' => $record->user_id,
+                    'debt_id' => $record->id,
+                    'kind' => 'adjustment',
+                    'delta' => $balanceAdjustment,
+                    'description' => 'Ajuste manual de saldo',
+                    'occurred_at' => now(),
+                    'idempotency_key' => (string) \Illuminate\Support\Str::uuid(),
+                ]);
+            }
 
             if ($record->kind === 'credit_card' && $record->account_id) {
                 $account = Account::query()
@@ -387,6 +402,83 @@ class DebtController extends Controller
         return response()->json(['data' => $this->serialize($updated)]);
     }
 
+    public function storeCardCharge(StoreCreditCardChargeRequest $request, int $debt): JsonResponse
+    {
+        $user = $request->user();
+        $validated = $request->validated();
+        $description = CreditCardChargeTypes::OPTIONS[$validated['charge_type']];
+        if (!empty($validated['description'])) {
+            $description .= ': ' . trim($validated['description']);
+        }
+
+        $result = DB::transaction(function () use ($user, $debt, $validated, $description) {
+            $record = Debt::query()
+                ->where('user_id', $user->id)
+                ->whereKey($debt)
+                ->where('kind', 'credit_card')
+                ->lockForUpdate()
+                ->firstOrFail();
+            $existing = DebtBalanceMovement::query()
+                ->where('user_id', $user->id)
+                ->where('idempotency_key', $validated['idempotency_key'])
+                ->first();
+
+            if ($existing) {
+                if ((int) $existing->debt_id !== (int) $record->id
+                    || $existing->kind !== 'increase'
+                    || $existing->charge_type !== $validated['charge_type']
+                    || bccomp((string) $existing->delta, (string) $validated['amount'], 2) !== 0
+                    || $existing->description !== $description
+                    || !$existing->occurred_at->equalTo(Carbon::parse($validated['occurred_at']))) {
+                    abort(409, 'La clave de idempotencia ya fue utilizada para una operación diferente.');
+                }
+
+                return ['debt' => $record, 'movement' => $existing, 'created' => false];
+            }
+
+            $record->update([
+                'outstanding_amount' => bcadd((string) $record->outstanding_amount, (string) $validated['amount'], 2),
+            ]);
+            $movement = DebtBalanceMovement::query()->create([
+                'user_id' => $user->id,
+                'debt_id' => $record->id,
+                'account_id' => $record->account_id,
+                'kind' => 'increase',
+                'charge_type' => $validated['charge_type'],
+                'delta' => $validated['amount'],
+                'description' => $description,
+                'occurred_at' => Carbon::parse($validated['occurred_at']),
+                'idempotency_key' => $validated['idempotency_key'],
+            ]);
+
+            if ($record->commitment_id) {
+                $commitment = Commitment::query()
+                    ->where('user_id', $user->id)
+                    ->whereKey($record->commitment_id)
+                    ->lockForUpdate()
+                    ->first();
+                if ($commitment) {
+                    $commitment->update([
+                        'current_balance' => bcadd((string) $commitment->current_balance, (string) $validated['amount'], 2),
+                    ]);
+                }
+            }
+
+            return ['debt' => $record->refresh(), 'movement' => $movement, 'created' => true];
+        }, 3);
+
+        return response()->json([
+            'data' => [
+                'debt_id' => $result['debt']->id,
+                'charge_id' => $result['movement']->id,
+                'charge_type' => $result['movement']->charge_type,
+                'amount' => $result['movement']->delta,
+                'occurred_at' => $result['movement']->occurred_at->toDateString(),
+                'outstanding' => $result['debt']->outstanding_amount,
+            ],
+        ], $result['created'] ? 201 : 200);
+    }
+
     public function updateMinimumPayment(UpdateDebtMinimumPaymentRequest $request, int $debt): JsonResponse
     {
         $record = DB::transaction(function () use ($request, $debt) {
@@ -445,6 +537,41 @@ class DebtController extends Controller
         return response()->json(['data' => $statements]);
     }
 
+    public function movements(Request $request, int $debt): JsonResponse
+    {
+        $record = Debt::query()
+            ->where('user_id', $request->user()->id)
+            ->whereKey($debt)
+            ->where('kind', 'credit_card')
+            ->firstOrFail();
+        $chargeTypes = CreditCardChargeTypes::OPTIONS;
+        $kindLabels = [
+            'increase' => 'Consumo o gasto',
+            'payment' => 'Pago',
+            'reversal' => 'Reversión',
+            'opening_balance' => 'Saldo inicial',
+            'overdraft_fee' => 'Comisión por sobregiro',
+            'financing_interest' => 'Interés de financiamiento',
+        ];
+        $movements = DebtBalanceMovement::query()
+            ->where('user_id', $request->user()->id)
+            ->where('debt_id', $record->id)
+            ->orderByDesc('occurred_at')
+            ->orderByDesc('id')
+            ->get()
+            ->map(fn (DebtBalanceMovement $movement) => [
+                'id' => $movement->id,
+                'type' => $movement->charge_type
+                    ? ($chargeTypes[$movement->charge_type] ?? 'Cargo de tarjeta')
+                    : ($kindLabels[$movement->kind] ?? 'Movimiento de tarjeta'),
+                'description' => $movement->description,
+                'amount' => $movement->delta,
+                'occurred_at' => $movement->occurred_at->toIso8601String(),
+            ]);
+
+        return response()->json(['data' => $movements]);
+    }
+
     public function payment(StoreDebtPaymentRequest $request, int $debt, RecordDebtPayment $action): JsonResponse
     {
         $record = Debt::query()->where('user_id', $request->user()->id)->whereKey($debt)->firstOrFail();
@@ -471,9 +598,6 @@ class DebtController extends Controller
 
         $authorization = app(\App\Services\CreditCardAuthorizationEngine::class)
             ->authorizeTransaction($record, (string) $validated['amount'], null);
-        $conditions = app(\App\Services\FinancialProductEngine::class)
-            ->resolveApplicableConditions($record, $request->input('occurred_at') ?: now()->toDateString());
-
         return response()->json([
             'data' => [
                 'previous_balance' => $record->outstanding_amount,
@@ -490,15 +614,6 @@ class DebtController extends Controller
                 'total_fee' => $authorization['total_fee'],
                 'total_charge' => $authorization['total_charge'],
                 'fee_rule' => $authorization['fee_rule'],
-                'contractual_conditions' => [
-                    'annual_interest_rate' => $conditions['annual_interest_rate'],
-                    'is_promotional' => $conditions['is_promotional'],
-                    'effective_source' => $conditions['explanation']['rate_source'],
-                    'fee_source' => $conditions['explanation']['fee_source'],
-                    'verified_official_source' => $conditions['explanation']['verified_official_source'],
-                    'rule_used' => $conditions['explanation']['rule_used'],
-                    'operation_date' => $request->input('occurred_at') ?: now()->toDateString(),
-                ],
             ],
         ]);
     }

@@ -13,4 +13,9 @@ class InterestCutController extends Controller
     {
         return response()->json(['data' => $interestCut->calculate($request->user()->id)]);
     }
+
+    public function history(Request $request, InterestCutService $interestCut): JsonResponse
+    {
+        return response()->json(['data' => $interestCut->history($request->user()->id)]);
+    }
 }

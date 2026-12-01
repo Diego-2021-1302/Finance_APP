@@ -10,7 +10,8 @@ import { CardCapacityPanel } from '../components/CardCapacityPanel';
 
 import type { AccountRecord, CalendarEvent, CommitmentRecord, ExpenseRecord, IncomeRecord, TransactionRecord, TransferRecord } from '../types';
 import { commitmentInvalidationKeys, financialQueryKeys } from '../api/queryKeys';
-import { formatMoney, minorToDecimal, sumDecimals } from '../utils/money';
+import { financialAmountClass, formatMoney, minorToDecimal, sumDecimals } from '../utils/money';
+import { formatDate, toIsoDate } from '../utils/date';
 import { getPayPeriod } from '../utils/payPeriod';
 
 type RecordKind = 'income' | 'expenses' | 'transfers' | 'commitments' | 'calendar' | 'transactions' | 'accounts';
@@ -24,20 +25,50 @@ const commitmentTypes: Array<{ value: CommitmentType; label: string }> = [
   { value: 'rent', label: 'Alquiler / Vivienda' },
   { value: 'other', label: 'Otro' },
 ];
-const billCategories = ['Electricidad', 'Agua', 'Internet', 'Teléfono', 'Streaming', 'Gas', 'Seguro', 'Alquiler', 'Educación', 'Alimentación', 'Combustible', 'Otros'];
+const billCategories = ['Electricidad', 'Agua', 'Internet', 'Teléfono', 'Streaming', 'Gas', 'Seguro', 'Alquiler', 'Educación', 'Alimentación', 'Combustible', 'Intereses', 'Otros'];
+const bankingInterestLabels: Record<string, string> = {
+  savings_yield: 'Interés ganado por ahorro',
+  promotional_yield: 'Interés promocional por ahorro',
+  interest_tax_withholding: 'Retención o impuesto sobre intereses (confirmar tarifa vigente)',
+  savings_maintenance_fee: 'Comisión de mantenimiento de ahorro',
+  dormant_account_fee: 'Comisión por cuenta inactiva',
+  savings_transfer_fee: 'Comisión por transferencia desde ahorro',
+  checking_interest_yield: 'Interés ganado por cuenta corriente',
+  checking_maintenance_fee: 'Comisión de mantenimiento de cuenta corriente',
+  insufficient_funds_fee: 'Comisión por fondos insuficientes',
+  domestic_transfer_fee: 'Comisión por transferencia nacional',
+  interbank_transfer_fee: 'Comisión por transferencia interbancaria',
+  cash_withdrawal_fee: 'Comisión por retiro de efectivo',
+  atm_fee: 'Comisión por uso de cajero',
+  check_rejection_fee: 'Comisión por cheque devuelto o rechazado',
+  account_statement_fee: 'Comisión por estado de cuenta o servicio bancario',
+  debit_card_replacement_fee: 'Reposición o renovación de tarjeta de débito',
+  checkbook_fee: 'Comisión por chequera',
+  other_bank_charge: 'Otro cargo bancario',
+  overdraft_interest: 'Interés por sobregiro',
+  negative_balance_interest: 'Interés por saldo negativo',
+  late_account_interest: 'Interés moratorio por atraso',
+  financing_interest: 'Interés de financiamiento',
+  cash_advance_interest: 'Interés por avance de efectivo',
+  late_interest: 'Interés moratorio o por atraso',
+  overdraft_fee: 'Comisión por sobregiro o exceso de límite',
+  cash_advance_fee: 'Comisión por avance de efectivo',
+  issuance_renewal_fee: 'Emisión o renovación de tarjeta',
+  replacement_fee: 'Reposición de tarjeta',
+  insurance_fee: 'Seguro o protección de saldo',
+  foreign_exchange_fee: 'Conversión de moneda extranjera',
+  installment_plan_fee: 'Cargo por plan de cuotas o financiamiento especial',
+  returned_payment_fee: 'Pago devuelto o rechazado',
+  statement_service_fee: 'Estado de cuenta, voucher u otro servicio',
+  other_card_charge: 'Otro cargo de tarjeta',
+};
+const savingsAccountOptions = ['savings_yield', 'promotional_yield', 'interest_tax_withholding', 'savings_maintenance_fee', 'dormant_account_fee', 'savings_transfer_fee', 'account_statement_fee', 'other_bank_charge'];
+const checkingAccountOptions = ['checking_interest_yield', 'overdraft_interest', 'negative_balance_interest', 'late_account_interest', 'checking_maintenance_fee', 'insufficient_funds_fee', 'domestic_transfer_fee', 'interbank_transfer_fee', 'cash_withdrawal_fee', 'atm_fee', 'check_rejection_fee', 'account_statement_fee', 'debit_card_replacement_fee', 'checkbook_fee', 'other_bank_charge'];
 const now = new Date();
 const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
 
 function toDateInputValue(value?: string | null): string {
-  if (!value) return '';
-  const match = value.match(/^(\d{4}-\d{2}-\d{2})/);
-  if (match) return match[1];
-  const parts = value.match(/^(\d{1,2})\s+([A-Za-z]+)\s+(\d{4})/);
-  if (!parts) return '';
-  const months: Record<string, number> = { ene: 1, feb: 2, mar: 3, abr: 4, may: 5, jun: 6, jul: 7, ago: 8, sept: 9, sep: 9, oct: 10, nov: 11, dic: 12 };
-  const month = months[parts[2].toLowerCase().slice(0, 3)];
-  if (!month) return '';
-  return `${parts[3]}-${String(month).padStart(2, '0')}-${parts[1].padStart(2, '0')}`;
+  return value ? toIsoDate(value) ?? '' : '';
 }
 function cardCyclePreview(day: number, grace: number, reference = new Date()) {
   if (!Number.isInteger(day) || day < 1 || day > 31 || !Number.isInteger(grace) || grace < 1 || grace > 31) return null;
@@ -236,7 +267,7 @@ function IncomePage() {
             <strong>{income.amount}</strong>
           </div>
         </div>
-        <Caption1>Recibido hasta ahora: {income.receivedAmount ?? 'RD$ 0.00'}</Caption1>
+        <Caption1>Recibido hasta ahora: <span className={financialAmountClass(income.receivedAmountDecimal ?? '0.00', 'income')}>{income.receivedAmount ?? 'RD$ 0.00'}</span></Caption1>
         {income.status !== 'Recibido' && accounts.data.length > 0 && <details className="debt-action">
           <summary>Registrar depósito en cuenta</summary>
           <form className="debt-action-form" onSubmit={(event) => submitReceipt(event, income)}>
@@ -248,7 +279,7 @@ function IncomePage() {
         </details>}
         <div style={{ display: 'flex', gap: '8px', marginTop: '12px', justifyContent: 'flex-end', borderTop: '1px solid var(--border)', paddingTop: '10px' }}>
           <Button appearance="subtle" size="small" onClick={() => { setShowForm(false); setEditingIncome(income); }}>Editar ingreso</Button>
-          <Button appearance="subtle" size="small" style={{ color: '#ff4d4f' }} onClick={() => { if (confirm(`¿Deseas eliminar el ingreso "${income.source}"?`)) deleteIncome.mutate(income.id!); }}>Eliminar ingreso</Button>
+          <Button appearance="subtle" size="small" style={{ color: 'var(--color-danger)' }} onClick={() => { if (confirm(`¿Deseas eliminar el ingreso "${income.source}"?`)) deleteIncome.mutate(income.id!); }}>Eliminar ingreso</Button>
         </div>
       </Card>)}
     </section>}
@@ -268,6 +299,7 @@ function ExpensesPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingExpense, setEditingExpense] = useState<ExpenseRecord | null>(null);
   const [selectedAccountId, setSelectedAccountId] = useState('');
+  const [expenseCategory, setExpenseCategory] = useState('Alimentación');
   const [enteredAmount, setEnteredAmount] = useState('');
   const [editAccountId, setEditAccountId] = useState('');
   const [editAmount, setEditAmount] = useState('');
@@ -359,16 +391,22 @@ function ExpensesPage() {
       return;
     }
 
+    const category = String(data.get('category'));
+    const interestType = String(data.get('interest_type') || '');
+    const description = category === 'Intereses' && interestType
+      ? `${bankingInterestLabels[interestType] ?? 'Interés'}${String(data.get('description') || '').trim() ? ` · ${String(data.get('description')).trim()}` : ''}`
+      : String(data.get('description'));
+
     create.mutate({
       account_id: accountId,
-      category: String(data.get('category')),
+      category,
       amount: amountStr,
       occurred_at: String(data.get('occurred_at')),
-      description: String(data.get('description')),
+      description,
       reference_number: String(data.get('reference_number') || '') || null,
       idempotency_key: createUuid(),
       confirm_overdraft: Boolean(requiresOverdraftConsent && confirmOverdraft),
-    }, { onSuccess: () => { form.reset(); setShowForm(false); setSelectedAccountId(''); setEnteredAmount(''); setCardPreview(null); setConfirmOverdraft(false); } });
+    }, { onSuccess: () => { form.reset(); setShowForm(false); setSelectedAccountId(''); setEnteredAmount(''); setCardPreview(null); setConfirmOverdraft(false); setExpenseCategory('Alimentación'); } });
   }
 
   function submitUpdate(event: FormEvent<HTMLFormElement>) {
@@ -421,7 +459,15 @@ function ExpensesPage() {
       <form className="finance-form" onSubmit={submitCreate}>
         <div className="form-grid">
           <Field label="Descripción / Concepto" required><Input name="description" required maxLength={500} placeholder="ej. Supermercado o Combustible" /></Field>
-          <Field label="Categoría" required><select name="category" required defaultValue="Alimentación">{billCategories.map((cat) => <option key={cat} value={cat}>{cat}</option>)}</select></Field>
+          <Field label="Categoría" required><select name="category" required value={expenseCategory} onChange={(event) => setExpenseCategory(event.target.value)}>{billCategories.map((cat) => <option key={cat} value={cat}>{cat}</option>)}</select></Field>
+          {expenseCategory === 'Intereses' && <Field label="Tipo de interés" required><select name="interest_type" required defaultValue=""><option value="" disabled>Seleccionar tipo</option>{(() => {
+            const account = accounts.data.find((item) => item.id === selectedAccountId);
+            if (account?.type === 'credit_card') {
+              return ['financing_interest', 'cash_advance_interest', 'late_interest', 'overdraft_fee', 'cash_advance_fee', 'issuance_renewal_fee', 'replacement_fee', 'insurance_fee', 'foreign_exchange_fee', 'installment_plan_fee', 'returned_payment_fee', 'statement_service_fee', 'other_card_charge'].map((option) => <option key={option} value={option}>{bankingInterestLabels[option] ?? option}</option>);
+            }
+            const options = account?.type === 'savings' ? savingsAccountOptions : account?.type === 'checking' ? checkingAccountOptions : []; 
+            return options.map((option) => <option key={option} value={option}>{bankingInterestLabels[option] ?? option}</option>);
+          })()}</select></Field>}
           <Field label="Monto (DOP)" required><Input name="amount" type="number" min="0.01" step="0.01" value={enteredAmount} onChange={(e) => { setEnteredAmount(e.target.value); setCardPreview(null); setConfirmOverdraft(false); }} required /></Field>
           <Field label="Cuenta de origen" required>
             <select name="account_id" required value={selectedAccountId} onChange={(e) => { setSelectedAccountId(e.target.value); setCardPreview(null); setConfirmOverdraft(false); }}>
@@ -463,38 +509,17 @@ function ExpensesPage() {
                   {cardPreview.uses_overdraft && (
                     <MessageBar intent="warning">
                       <MessageBarBody>
-                        <strong>Advertencia: esta compra utilizará sobregiro.</strong> El saldo proyectado superará el límite ordinario de RD$ {cardPreview.approved_limit}. Sobregiro proyectado (incluidos cargos estimados): RD$ {cardPreview.projected_overdraft}. Las comisiones y los intereses pueden variar según las condiciones de la tarjeta.
+                        <strong>Advertencia: esta compra utilizará sobregiro.</strong> El saldo proyectado superará el límite ordinario de RD$ {cardPreview.approved_limit}. Sobregiro proyectado: RD$ {cardPreview.projected_overdraft}. Los cargos que informe el banco se registran manualmente.
                       </MessageBarBody>
                     </MessageBar>
                   )}
-                  <div><strong>Importe:</strong> RD$ {cardPreview.purchase_amount}</div>
-                  <div><strong>Saldo anterior:</strong> RD$ {cardPreview.previous_balance}</div>
-                  <div><strong>Saldo proyectado:</strong> RD$ {cardPreview.projected_balance}</div>
+                  <div><strong>Importe:</strong> <span className="financial-negative">RD$ {cardPreview.purchase_amount}</span></div>
+                  <div><strong>Saldo anterior:</strong> <span className="financial-negative">RD$ {cardPreview.previous_balance}</span></div>
+                  <div><strong>Saldo proyectado:</strong> <span className="financial-negative">RD$ {cardPreview.projected_balance}</span></div>
                   <div><strong>Límite ordinario:</strong> RD$ {cardPreview.approved_limit}</div>
                   <div><strong>Crédito disponible:</strong> RD$ {cardPreview.available_credit}</div>
                   <div><strong>Sobregiro disponible:</strong> RD$ {cardPreview.available_overdraft}</div>
-                  <div><strong>Comisión:</strong> RD$ {cardPreview.total_fee}</div>
-                  <div><strong>Impuestos:</strong> RD$ {cardPreview.tax}</div>
-                  <div><strong>Total proyectado:</strong> RD$ {cardPreview.total_charge}</div>
-                  {cardPreview.fee_rule ? (
-                    <div>
-                      <strong>Condición:</strong>{' '}
-                      {cardPreview.fee_rule.verification_status === 'verified'
-                        ? `Regla verificada (${cardPreview.fee_rule.trigger})`
-                        : 'Configuración individual no oficial'}
-                      {cardPreview.fee_rule.source_url && <> · <a href={cardPreview.fee_rule.source_url} target="_blank" rel="noopener noreferrer">Fuente</a></>}
-                    </div>
-                  ) : (
-                    <div><strong>Condición:</strong> Sin comisión aplicable confirmada</div>
-                  )}
-                  <div><strong>Tasa aplicable:</strong> {cardPreview.contractual_conditions.annual_interest_rate}% anual{cardPreview.contractual_conditions.is_promotional ? ' (promoción)' : ''}</div>
-                  <div><strong>Fuente de tasa:</strong> {cardPreview.contractual_conditions.effective_source}</div>
-                  <div><strong>Fuente de comisión:</strong> {cardPreview.contractual_conditions.fee_source}</div>
-                  <div><strong>Fecha de vigencia:</strong> {cardPreview.contractual_conditions.operation_date}</div>
-                  <div><strong>Explicación:</strong> {cardPreview.contractual_conditions.rule_used}</div>
-                  {cardPreview.contractual_conditions.verified_official_source && (
-                    <div><a href={cardPreview.contractual_conditions.verified_official_source} target="_blank" rel="noopener noreferrer">Fuente oficial verificada</a></div>
-                  )}
+                  <div><strong>Total proyectado:</strong> <span className="financial-negative">RD$ {cardPreview.total_charge}</span></div>
                   {cardPreview.uses_overdraft && (
                     <label style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', marginTop: '8px' }}>
                       <input type="checkbox" checked={confirmOverdraft} onChange={(e) => setConfirmOverdraft(e.target.checked)} />
@@ -565,11 +590,11 @@ function ExpensesPage() {
           Categoría: exp.category,
           Cuenta: exp.account || '—',
           Fecha: exp.occurred_at,
-          Monto: exp.amount,
+          Monto: <span className={financialAmountClass(exp.amount, 'expense')}>{exp.amount}</span>,
           Acciones: (
             <div style={{ display: 'flex', gap: '6px' }}>
               <Button appearance="subtle" size="small" onClick={() => { setShowForm(false); setEditingExpense(exp); setEditAccountId(exp.account_id); setEditAmount(exp.amount.replace(/[^0-9.]/g, '')); }}>Editar</Button>
-              <Button appearance="subtle" size="small" style={{ color: '#ff4d4f' }} onClick={() => { if (confirm(`¿Deseas eliminar este gasto de ${exp.amount}?`)) deleteExpense.mutate(exp.id!); }}>Eliminar</Button>
+              <Button appearance="subtle" size="small" style={{ color: 'var(--color-danger)' }} onClick={() => { if (confirm(`¿Deseas eliminar este gasto de ${exp.amount}?`)) deleteExpense.mutate(exp.id!); }}>Eliminar</Button>
             </div>
           ),
         }))}
@@ -641,25 +666,47 @@ function TransfersPage() {
   </>;
 }
 
-function CommitmentStatementDetail({ debtId }: { debtId: string }) {
+function CommitmentCardHistory({ debtId }: { debtId: string }) {
   const statements = useQuery({
     queryKey: ['debt-statements', debtId],
     queryFn: () => api.listDebtStatements(debtId),
   });
+  const movements = useQuery({
+    queryKey: ['debt-movements', debtId],
+    queryFn: () => api.listDebtMovements(debtId),
+  });
 
-  if (statements.isPending) return <Caption1>Cargando estados de cuenta…</Caption1>;
-  if (statements.isError) return <ErrorState onRetry={() => void statements.refetch()} />;
-  if (statements.data.length === 0) return <Caption1>No hay estados de cuenta registrados.</Caption1>;
-
-  return <div className="record-list" style={{ marginTop: '8px' }}>{statements.data.slice(0, 6).map((statement) => (
-    <Card key={statement.id} className="content-card" style={{ padding: '10px' }}>
-      <div className="record-heading">
-        <div><Caption1>Corte {statement.statementDate}</Caption1><strong>Vence {statement.dueDate}</strong></div>
-        <strong>{statement.closingBalance}</strong>
-      </div>
-      <Caption1>Mínimo: {statement.minimumPaymentConfirmed ? statement.minimumPayment ?? 'Confirmado sin importe' : 'No confirmado'}</Caption1>
-    </Card>
-  ))}</div>;
+  return <div style={{ display: 'grid', gap: '14px', marginTop: '10px' }}>
+    <section>
+      <Subtitle1 style={{ display: 'block', marginBottom: '6px' }}>Historial de transacciones</Subtitle1>
+      {movements.isPending ? <Caption1>Cargando movimientos…</Caption1>
+        : movements.isError ? <ErrorState onRetry={() => void movements.refetch()} />
+          : movements.data.length === 0 ? <Caption1>No hay movimientos registrados para esta tarjeta.</Caption1>
+            : <div className="record-list" style={{ marginTop: '8px', maxHeight: '360px', overflowY: 'auto' }}>{movements.data.map((movement) => (
+              <Card key={movement.id} className="content-card" style={{ padding: '10px' }}>
+                <div className="record-heading">
+                  <div><strong>{movement.type}</strong><Caption1>{movement.occurredAt}{movement.description && movement.description !== movement.type ? ` · ${movement.description}` : ''}</Caption1></div>
+                  <strong className={financialAmountClass(movement.amount, 'signed')}>{movement.amount}</strong>
+                </div>
+              </Card>
+            ))}</div>}
+    </section>
+    <section>
+      <Subtitle1 style={{ display: 'block', marginBottom: '6px' }}>Estados de cuenta</Subtitle1>
+      {statements.isPending ? <Caption1>Cargando estados de cuenta…</Caption1>
+        : statements.isError ? <ErrorState onRetry={() => void statements.refetch()} />
+          : statements.data.length === 0 ? <Caption1>No hay estados de cuenta registrados.</Caption1>
+            : <div className="record-list" style={{ marginTop: '8px' }}>{statements.data.slice(0, 6).map((statement) => (
+              <Card key={statement.id} className="content-card" style={{ padding: '10px' }}>
+                <div className="record-heading">
+                  <div><Caption1>Corte {statement.statementDate}</Caption1><strong>Vence {statement.dueDate}</strong></div>
+                  <strong className={financialAmountClass(statement.closingBalance, 'debt')}>{statement.closingBalance}</strong>
+                </div>
+                <Caption1>Mínimo: {statement.minimumPaymentConfirmed ? statement.minimumPayment ?? 'Confirmado sin importe' : 'No confirmado'}</Caption1>
+              </Card>
+            ))}</div>}
+    </section>
+  </div>;
 }
 
 function CommitmentsPage() {
@@ -786,23 +833,15 @@ function CommitmentsPage() {
         minimum_payment: String(data.get('minimum_payment') || '') || null,
         statement_day: stmtDay,
         payment_grace_days: graceDays,
-        interest_rate: String(data.get('interest_rate') || '0'),
         notes: String(data.get('notes') || '') || null,
         approved_credit_limit: String(data.get('approved_credit_limit') || '') || null,
         authorized_overdraft_limit: String(data.get('authorized_overdraft_limit') || '') || null,
-        overdraft_fee_type: String(data.get('overdraft_fee_type') || 'none'),
-        overdraft_fee_amount: String(data.get('overdraft_fee_amount') || '0'),
-        overdraft_fee_percentage: String(data.get('overdraft_fee_percentage') || '0'),
         limit_status: String(data.get('approved_credit_limit') ?? '').trim() !== '' ? 'confirmed' : 'unknown',
         card_product_name: String(data.get('card_product_name') || '') || null,
         card_variant: String(data.get('card_variant') || '') || null,
         card_network: String(data.get('card_network') || '') as 'Visa' | 'Mastercard' | 'Amex' | 'Discover' | 'Otra' | null,
         card_currency: String(data.get('card_currency') || '') as 'DOP' | 'USD' | 'EUR' | null,
         issued_at: String(data.get('issued_at') || '') || null,
-        annual_fee: String(data.get('annual_fee') || '') || null,
-        replacement_fee: String(data.get('replacement_fee') || '') || null,
-        cash_advance_fee: String(data.get('cash_advance_fee') || '') || null,
-        late_fee: String(data.get('late_fee') || '') || null,
         card_benefits: splitManualList(data.get('card_benefits')),
         card_payment_methods: splitManualList(data.get('card_payment_methods')),
       }, { onSuccess: () => { form.reset(); setShowForm(false); } });
@@ -852,23 +891,15 @@ function CommitmentsPage() {
           minimum_payment: String(data.get('minimum_payment') || '') || null,
           statement_day: stmtDay,
           payment_grace_days: graceDays,
-        interest_rate: String(data.get('interest_rate') || '0'),
           notes: String(data.get('notes') || '') || null,
           approved_credit_limit: String(data.get('approved_credit_limit') || '') || null,
           authorized_overdraft_limit: String(data.get('authorized_overdraft_limit') || '') || null,
-        overdraft_fee_type: String(data.get('overdraft_fee_type') || 'none'),
-        overdraft_fee_amount: String(data.get('overdraft_fee_amount') || '0'),
-        overdraft_fee_percentage: String(data.get('overdraft_fee_percentage') || '0'),
           limit_status: String(data.get('approved_credit_limit') ?? '').trim() !== '' ? 'confirmed' : 'unknown',
           card_product_name: String(data.get('card_product_name') || '') || null,
           card_variant: String(data.get('card_variant') || '') || null,
           card_network: String(data.get('card_network') || '') as 'Visa' | 'Mastercard' | 'Amex' | 'Discover' | 'Otra' | null,
           card_currency: String(data.get('card_currency') || '') as 'DOP' | 'USD' | 'EUR' | null,
           issued_at: String(data.get('issued_at') || '') || null,
-          annual_fee: String(data.get('annual_fee') || '') || null,
-          replacement_fee: String(data.get('replacement_fee') || '') || null,
-          cash_advance_fee: String(data.get('cash_advance_fee') || '') || null,
-          late_fee: String(data.get('late_fee') || '') || null,
           card_benefits: splitManualList(data.get('card_benefits')),
           card_payment_methods: splitManualList(data.get('card_payment_methods')),
         },
@@ -914,6 +945,7 @@ function CommitmentsPage() {
       },
     });
   }
+
 
   function submitPayment(event: FormEvent<HTMLFormElement>, commitment: CommitmentRecord) {
     event.preventDefault();
@@ -997,9 +1029,14 @@ function CommitmentsPage() {
           return overdueMinor === null ? 'Importe no disponible' : formatMoney(minorToDecimal(overdueMinor), 'DOP');
         })()],
         ['Pagado este mes', formatMoney(query.data.summary.paid_period, 'DOP')],
-        ['Deuda total registrada', formatMoney(query.data.summary.pending_debt, 'DOP')],
+        [
+          activeTab === 'credit_card' ? 'Saldo utilizado en tarjetas' : activeTab === 'loan' ? 'Saldo pendiente en préstamos' : 'Deuda total registrada',
+          formatMoney(activeTab === 'credit_card'
+            ? query.data.summary.card_balance_total
+            : activeTab === 'loan' ? query.data.summary.loan_balance_total : query.data.summary.pending_debt, 'DOP'),
+        ],
         ['Obligaciones activas', String(query.data.summary.active_count)],
-      ].map(([label, value]) => <Card key={label} className="payment-metric"><Caption1>{label}</Caption1><strong>{value}</strong></Card>)}
+      ].map(([label, value]) => <Card key={label} className="payment-metric"><Caption1>{label}</Caption1><strong className={label === 'Obligaciones activas' ? '' : financialAmountClass(value, 'obligation')}>{value}</strong></Card>)}
     </div>
     <Card className="payment-filters">
       <div className="form-grid">
@@ -1022,8 +1059,7 @@ function CommitmentsPage() {
             <Field label="Saldo total utilizado (DOP)" required><Input name="current_balance" type="number" min="0" step="0.01" required placeholder="Monto consumido hasta hoy" /></Field>
             <Field label="Día de corte (1-31)" required><Input name="statement_day" type="number" min="1" max="31" required value={createCutDay} onChange={(_, data) => setCreateCutDay(data.value)} placeholder="Indica el día real del banco" /></Field>
             <Field label="Días entre corte y vencimiento (según contrato)" required><Input name="payment_grace_days" type="number" min="1" max="31" required value={createGrace} onChange={(_, data) => setCreateGrace(data.value)} placeholder="Según las condiciones de tu banco" /></Field>
-            <Field label="Tasa de financiamiento anual (%)" required><Input name="interest_rate" type="number" min="0" max="100" step="0.001" required placeholder="Ej. 40" /></Field>
-            <p className="form-help">Se aplica sobre el saldo financiable no pagado según las condiciones del banco; es distinta de la tasa de sobregiro. Ejemplo: 40% anual ≈ 3.3333% mensual y 0.10959% diario (base 365).</p>
+            <p className="form-help">Los intereses y cargos se registran manualmente según el estado de cuenta del banco.</p>
             {newCardCycle && <div className="card-cycle-preview" role="status" style={{ gridColumn: '1 / -1', padding: '12px', border: '1px solid var(--colorNeutralStroke2)', borderRadius: 8 }}>
               <strong>Calendario calculado</strong>
               <div>Último corte: {newCardCycle.lastCutoff}</div>
@@ -1040,10 +1076,6 @@ function CommitmentsPage() {
             <p className="form-help">Este importe se incluirá como pendiente en la fecha de vencimiento de pago de la tarjeta.</p>
             <Field label="Límite aprobado (DOP)"><Input name="approved_credit_limit" type="number" min="0" step="0.01" placeholder="Déjalo vacío si es desconocido" /></Field>
             <Field label="Sobregiro autorizado (DOP)"><Input name="authorized_overdraft_limit" type="number" min="0" step="0.01" placeholder="Déjalo vacío si es desconocido" /></Field>
-            <Field label="Cobro por sobregiro al corte"><select name="overdraft_fee_type" defaultValue="none"><option value="none">Sin cargo configurado</option><option value="cutoff_fixed">Comisión fija por corte</option><option value="cutoff_percentage">Porcentaje sobre el exceso al corte</option><option value="cutoff_both">Porcentaje + comisión fija</option><option value="cutoff_daily">Interés diario sobre exceso (tasa anual / 365)</option></select></Field>
-            <Field label="Comisión fija por corte (DOP)"><Input name="overdraft_fee_amount" type="number" min="0" step="0.01" placeholder="Ej. 250.00" /></Field>
-            <Field label="Tasa de sobregiro (%)"><Input name="overdraft_fee_percentage" type="number" min="0" max="100" step="0.01" placeholder="Por corte o anual, según modalidad" /></Field>
-            <p className="form-help">El cargo se registra al cerrar el ciclo, solo si corresponde según la modalidad elegida. Para interés diario, la tasa es anual y se calcula por días.</p>
           </>}
 
           {createCommitmentType === 'loan' && <>
@@ -1053,7 +1085,7 @@ function CommitmentsPage() {
             <Field label="Tasa de interés anual (%)" required><Input name="interest_rate" type="number" min="0" max="100" step="0.001" required /></Field>
             <Field label="Fecha de vencimiento final" required><Input name="maturity_date" type="date" required /></Field>
             <Field label="Monto de la cuota (DOP)" required><Input name="amount" type="number" min="0.01" step="0.01" required /></Field>
-            <Field label="Frecuencia de pago" required><select name="frequency" defaultValue="monthly"><option value="monthly">Mensual</option><option value="weekly">Semanal</option><option value="biweekly">Cada dos semanas</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></Field>
+            <Field label="Frecuencia de pago" required><select name="frequency" defaultValue="monthly"><option value="monthly">Mensual</option><option value="weekly">Semanal</option><option value="biweekly">Quincenal (cada 15 días)</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></Field>
             <Field label="Próxima fecha de vencimiento" required><Input name="next_due_date" type="date" defaultValue={today} required /></Field>
           </>}
 
@@ -1091,20 +1123,16 @@ function CommitmentsPage() {
                   <Field label="Saldo total utilizado (DOP)" required><Input name="current_balance" type="number" min="0" step="0.01" defaultValue={String(Number((item.currentBalance ?? '0').replace(/[^0-9.]/g, '')) || 0)} required /></Field>
                   <Field label="Día de corte (1-31)" required><Input name="statement_day" type="number" min="1" max="31" defaultValue={String(item.statementDay ?? 1)} required /></Field>
                   <Field label="Días entre corte y vencimiento" required><Input name="payment_grace_days" type="number" min="1" max="31" defaultValue={String(item.paymentGraceDays ?? 21)} required /></Field>
-                  <Field label="Tasa de financiamiento anual (%)" required><Input name="interest_rate" type="number" min="0" max="100" step="0.001" defaultValue={item.interestRate ?? '0'} required /></Field>
                   <Field label="Saldo facturado del último corte (DOP)"><Input name="statement_balance" type="number" min="0" step="0.01" defaultValue={item.statementBalance?.replace(/[^0-9.]/g, '') ?? item.currentBalance?.replace(/[^0-9.]/g, '') ?? ''} /></Field>
                   <Field label="Pago mínimo informado por el banco (DOP)"><Input name="minimum_payment" type="number" min="0" step="0.01" defaultValue={item.minimumPayment?.replace(/[^0-9.]/g, '') ?? ''} /></Field>
                   <Field label="Pago recurrente" required><select name="card_payment_mode" defaultValue={item.cardPaymentMode ?? 'statement'}><option value="minimum">Pago mínimo = Pago mínimo informado por el banco</option><option value="statement">Balance al corte = Saldo facturado del último corte</option></select></Field>
                   <Field label="Límite aprobado (DOP)"><Input name="approved_credit_limit" type="number" min="0" step="0.01" defaultValue={item.approvedCreditLimit?.replace(/[^0-9.]/g, '') ?? ''} /></Field>
                   <Field label="Sobregiro autorizado (DOP)"><Input name="authorized_overdraft_limit" type="number" min="0" step="0.01" defaultValue={item.authorizedOverdraftLimit?.replace(/[^0-9.]/g, '') ?? ''} /></Field>
-                  <Field label="Cobro por sobregiro al corte"><select name="overdraft_fee_type" defaultValue={item.overdraftFeeType ?? 'none'}><option value="none">Sin cargo configurado</option><option value="cutoff_fixed">Comisión fija por corte</option><option value="cutoff_percentage">Porcentaje sobre el exceso al corte</option><option value="cutoff_both">Porcentaje + comisión fija</option><option value="cutoff_daily">Interés diario sobre exceso (tasa anual / 365)</option><option value="fixed">Comisión fija</option><option value="percentage">Porcentaje</option></select></Field>
-                  <Field label="Comisión fija por corte (DOP)"><Input name="overdraft_fee_amount" type="number" min="0" step="0.01" defaultValue={item.overdraftFeeAmount ?? '0'} /></Field>
-                  <Field label="Tasa de sobregiro (%)"><Input name="overdraft_fee_percentage" type="number" min="0" max="100" step="0.01" defaultValue={item.overdraftFeePercentage ?? '0'} /></Field>
                 </>}
                 {item.type === 'loan' && <><Field label="Saldo pendiente (DOP)"><Input name="current_balance" type="number" min="0" step="0.01" defaultValue={item.currentBalance ? item.currentBalance.replace(/[^0-9.]/g, '') : ''} /></Field><Field label="Institución"><Input name="institution" defaultValue={item.institution ?? ''} /></Field><Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" defaultValue={item.interestRate ?? ''} /></Field></>}
                 {item.type !== 'credit_card' && <>
                   <Field label="Monto (DOP)" required><Input name="amount" type="number" min="0.01" step="0.01" defaultValue={String(Number(item.amount.replace(/[^0-9.]/g, '')) || 0)} required /></Field>
-                  <Field label="Frecuencia" required><select name="frequency" defaultValue={item.frequency ?? 'monthly'}><option value="monthly">Mensual</option><option value="once">Una sola vez</option><option value="weekly">Semanal</option><option value="biweekly">Cada dos semanas</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></Field>
+                  <Field label="Frecuencia" required><select name="frequency" defaultValue={item.frequency ?? 'monthly'}><option value="monthly">Mensual</option><option value="once">Una sola vez</option><option value="weekly">Semanal</option><option value="biweekly">{item.type === 'loan' ? 'Quincenal (cada 15 días)' : 'Cada dos semanas'}</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></Field>
                   <Field label="Próximo vencimiento" required><Input name="next_due_date" type="date" defaultValue={item.dueDateIso ?? today} required /></Field>
                 </>}
                 <Field label="Notas"><Input name="notes" defaultValue={item.notes ?? ''} maxLength={2000} /></Field>
@@ -1112,11 +1140,11 @@ function CommitmentsPage() {
               <div className="payment-inline-edit-actions"><Button type="button" appearance="subtle" onClick={() => setEditingCommitment(null)}>Cancelar</Button><Button type="submit" appearance="primary" disabled={updateCommitment.isPending}>{updateCommitment.isPending ? 'Guardando…' : 'Guardar cambios'}</Button></div>
             </form>
           </Card> : <>
-          <div className="record-heading"><div><Subtitle1>{item.name}</Subtitle1><Caption1>{item.dueDate} · {item.isActive === false ? 'Archivado' : 'Activo'}</Caption1></div><strong>{remaining} a vencer</strong></div>
+          <div className="record-heading"><div><Subtitle1>{item.name}</Subtitle1><Caption1>{item.dueDate} · {item.isActive === false ? 'Archivado' : 'Activo'}</Caption1></div><strong className={financialAmountClass(remaining, 'obligation')}>{remaining} a vencer</strong></div>
           <Caption1>{commitmentTypes.find((type) => type.value === item.type)?.label ?? 'Compromiso'}{item.category ? ` · ${item.category}` : ''}{item.institution ? ` · ${item.institution}` : ''}</Caption1>
           {item.type === 'credit_card' && item.cardPaymentMode === 'minimum' && !item.minimumPaymentConfirmed && <MessageBar intent="warning" style={{ marginTop: '10px' }}><MessageBarBody>Informa el pago mínimo del estado de cuenta para incluirlo como pendiente en su fecha de vencimiento.</MessageBarBody></MessageBar>}
           {nextOccurrence && <div className="payment-coverage-badge"><span>Estado de cobertura</span><strong>{coverage?.coverage_status === 'covered' ? 'Cubierto' : coverage?.coverage_status === 'partially_covered' ? 'Cobertura parcial' : coverage?.coverage_status === 'uncovered' ? 'Sin cobertura' : 'Por calcular'}</strong></div>}
-          <Caption1>Importe: {item.amount} · Frecuencia: {item.frequency === 'once' ? 'Una sola vez' : item.frequency ?? 'Mensual'}{(item.type === 'subscription' || item.type === 'insurance') && item.frequency !== 'once' ? ` · Costo anual estimado: ${(() => { const amount = Number(item.amount.replace(/[^\d.]/g, '')); const multiplier = item.frequency === 'weekly' ? 52 : item.frequency === 'biweekly' ? 26 : item.frequency === 'monthly' ? 12 : item.frequency === 'quarterly' ? 4 : item.frequency === 'yearly' ? 1 : 0; return multiplier ? `RD$ ${(amount * multiplier).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'No calculable'; })()}` : ''}</Caption1>
+          <Caption1>Importe: {item.amount} · Frecuencia: {item.frequency === 'once' ? 'Una sola vez' : item.frequency === 'biweekly' ? (item.type === 'loan' ? 'Quincenal (cada 15 días)' : 'Cada dos semanas') : item.frequency ?? 'Mensual'}{(item.type === 'subscription' || item.type === 'insurance') && item.frequency !== 'once' ? ` · Costo anual estimado: ${(() => { const amount = Number(item.amount.replace(/[^\d.]/g, '')); const multiplier = item.frequency === 'weekly' ? 52 : item.frequency === 'biweekly' ? 26 : item.frequency === 'monthly' ? 12 : item.frequency === 'quarterly' ? 4 : item.frequency === 'yearly' ? 1 : 0; return multiplier ? `RD$ ${(amount * multiplier).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}` : 'No calculable'; })()}` : ''}</Caption1>
           {item.type === 'credit_card' && (item.limitStatus === 'unknown' || item.limitStatus === 'pending_verification') && (
             <MessageBar intent="warning" style={{ marginTop: '10px' }}>
               <MessageBarBody>Falta confirmar el límite aprobado y el sobregiro autorizado. Configure la tarjeta antes de registrar nuevos consumos.</MessageBarBody>
@@ -1125,7 +1153,7 @@ function CommitmentsPage() {
           {item.type === 'credit_card' && item.capacityMetrics && <CardCapacityPanel cardName={item.name} institutionName={item.institution} metrics={item.capacityMetrics} />}
           {item.type === 'credit_card' && (
             <details className="debt-action">
-              <summary>Detalle de tarjeta y estados de cuenta</summary>
+              <summary>Historial de tarjeta y estados de cuenta</summary>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginTop: '8px' }}>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Límite aprobado</Caption1><strong>{item.approvedCreditLimit ?? 'No confirmado'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Sobregiro autorizado</Caption1><strong>{item.authorizedOverdraftLimit ?? 'No confirmado'}</strong></Card>
@@ -1133,29 +1161,29 @@ function CommitmentsPage() {
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Próximo vencimiento</Caption1><strong>{item.dueDate}</strong></Card>
               </div>
               {item.specialRulesSource && <Caption1 style={{ display: 'block', marginTop: '8px' }}>Fuente contractual: {item.specialRulesSource}</Caption1>}
-              {item.debtId ? <CommitmentStatementDetail debtId={item.debtId} /> : <Caption1>No hay deuda vinculada registrada.</Caption1>}
+              {item.debtId ? <CommitmentCardHistory debtId={item.debtId} /> : <Caption1>No hay deuda vinculada registrada.</Caption1>}
             </details>
           )}
           {item.type === 'loan' && (
             <details className="debt-action">
               <summary>Detalle de préstamo y amortización</summary>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginTop: '8px' }}>
-                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Saldo pendiente</Caption1><strong>{item.currentBalance ?? item.amount}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Saldo pendiente</Caption1><strong className={financialAmountClass(item.currentBalance ?? item.amount, 'debt')}>{item.currentBalance ?? item.amount}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Tasa anual</Caption1><strong>{item.contractConditions?.annual_interest_rate ? `${item.contractConditions.annual_interest_rate}%` : item.interestRate ? `${item.interestRate}%` : 'No registrada'}</strong></Card>
-                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuota calculada</Caption1><strong>{item.amortization?.installment ?? item.amount}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuota calculada</Caption1><strong className={financialAmountClass(item.amortization?.installment ?? item.amount, 'obligation')}>{item.amortization?.installment ?? item.amount}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Vencimiento final</Caption1><strong>{item.maturityDate ?? 'No registrado'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Plazo</Caption1><strong>{item.termMonths ?? item.contractConditions?.term_months ?? '—'} meses</strong></Card>
               </div>
               {item.amortization?.schedule?.length ? (
                 <div style={{ maxHeight: '240px', overflow: 'auto', marginTop: '10px' }}>
-                  {item.amortization.schedule.slice(0, 12).map((row) => <Card key={row.month} className="content-card" style={{ padding: '8px', marginBottom: '6px' }}><div className="record-heading"><div><Caption1>Cuota {row.month}</Caption1><strong>{row.installment}</strong></div><Caption1>Principal {row.principal_portion} · Interés {row.interest_portion} · Restante {row.remaining_balance}</Caption1></div></Card>)}
+                  {item.amortization.schedule.slice(0, 12).map((row) => <Card key={row.month} className="content-card" style={{ padding: '8px', marginBottom: '6px' }}><div className="record-heading"><div><Caption1>Cuota {row.month}</Caption1><strong className="financial-negative">{row.installment}</strong></div><Caption1>Principal <span className="financial-negative">{row.principal_portion}</span> · Interés <span className="financial-negative">{row.interest_portion}</span> · Restante <span className="financial-negative">{row.remaining_balance}</span></Caption1></div></Card>)}
                 </div>
               ) : <Caption1 style={{ display: 'block', marginTop: '8px' }}>No existe una tabla contractual calculable con los datos actuales.</Caption1>}
             </details>
           )}
           <details className="debt-action">
             <summary>Historial de vencimientos y pagos</summary>
-            {linkedOccurrences.length === 0 ? <Caption1>No hay vencimientos registrados.</Caption1> : <div className="record-list" style={{ marginTop: '8px' }}>{linkedOccurrences.map((occurrence, occurrenceIndex) => <Card key={occurrence.id ?? `${occurrence.commitmentId}-${occurrence.dueDate}-${occurrenceIndex}`} className="content-card" style={{ padding: '10px' }}><div className="record-heading"><div><Caption1>{occurrence.dueDate}</Caption1><strong>{occurrence.status}</strong></div><strong>{occurrence.remainingAmount ?? occurrence.amount}</strong></div></Card>)}</div>}
+            {linkedOccurrences.length === 0 ? <Caption1>No hay vencimientos registrados.</Caption1> : <div className="record-list" style={{ marginTop: '8px' }}>{linkedOccurrences.map((occurrence, occurrenceIndex) => <Card key={occurrence.id ?? `${occurrence.commitmentId}-${occurrence.dueDate}-${occurrenceIndex}`} className="content-card" style={{ padding: '10px' }}><div className="record-heading"><div><Caption1>{occurrence.dueDate}</Caption1><strong>{occurrence.status}</strong></div><strong className={financialAmountClass(occurrence.remainingAmount ?? occurrence.amount, 'obligation')}>{occurrence.remainingAmount ?? occurrence.amount}</strong></div></Card>)}</div>}
           </details>
           {!item.standaloneDebt && !paid && nextOccurrence && accounts.data.length > 0 && <details className="debt-action">
             <summary>{item.type === 'credit_card' ? 'Pagar Tarjeta' : 'Registrar pago de compromiso'}</summary>
@@ -1168,6 +1196,7 @@ function CommitmentsPage() {
               <Button type="submit" appearance="primary" disabled={pay.isPending}>{pay.isPending ? 'Procesando pago…' : item.type === 'credit_card' ? 'Pagar Tarjeta' : 'Registrar pago'}</Button>
             </form>
           </details>}
+
           {cardPaymentPreview && cardPaymentPreview.commitment.id === item.id && previewCardPayment.data?.purchase_amount === cardPaymentPreview.amount && (
             <Card className="content-card" style={{ marginTop: '10px', border: '1px solid var(--primary)' }}>
               <Subtitle1>Confirmación de pago con tarjeta</Subtitle1>
@@ -1176,10 +1205,8 @@ function CommitmentsPage() {
                 <Caption1>Saldo proyectado: {previewCardPayment.data.projected_balance}</Caption1>
                 <Caption1>Crédito disponible: {previewCardPayment.data.available_credit}</Caption1>
                 <Caption1>Sobregiro disponible: {previewCardPayment.data.available_overdraft}</Caption1>
-                <Caption1>Comisión: {previewCardPayment.data.total_fee}</Caption1>
               </div>
               {previewCardPayment.data.uses_overdraft && <MessageBar intent="warning" style={{ marginTop: '8px' }}><MessageBarBody>Esta operación utilizará sobregiro autorizado.</MessageBarBody></MessageBar>}
-              {previewCardPayment.data.contractual_conditions?.verified_official_source && <Caption1 style={{ display: 'block', marginTop: '8px' }}>Fuente oficial: {previewCardPayment.data.contractual_conditions.verified_official_source}</Caption1>}
               <div style={{ display: 'flex', gap: '8px', marginTop: '12px' }}>
                 <Button appearance="primary" disabled={pay.isPending} onClick={() => pay.mutate({
                   id: cardPaymentPreview.commitment.commitmentId!,
@@ -1272,7 +1299,7 @@ function TransactionsPage() {
     {error && <MessageBar intent="error"><MessageBarBody>{error}</MessageBarBody></MessageBar>}
     {query.data.length === 0 ? <EmptyState label="No hay transacciones que coincidan con estos filtros." /> :
       <section className="record-list">{query.data.map((item: TransactionRecord) => <Card className="content-card record-card" key={item.id}>
-        <div className="record-heading"><div><Subtitle1>{item.movement}</Subtitle1><Caption1>{item.recorded} · {item.account}</Caption1></div><strong>{item.amount}</strong></div>
+        <div className="record-heading"><div><Subtitle1>{item.movement}</Subtitle1><Caption1>{item.recorded} · {item.account}</Caption1></div><strong className={financialAmountClass(item.amount, 'signed')}>{item.amount}</strong></div>
         {item.paymentId && !item.reversedAt && <details className="debt-action">
           <summary>Revertir este pago</summary>
           <form className="debt-action-form" onSubmit={(event) => {
@@ -1285,7 +1312,7 @@ function TransactionsPage() {
             <Button type="submit" appearance="primary" disabled={reverse.isPending}>Revertir pago</Button>
           </form>
         </details>}
-        {item.reversedAt && <Caption1>Pago revertido el {new Date(item.reversedAt).toLocaleDateString('es-DO')}</Caption1>}
+        {item.reversedAt && <Caption1>Pago revertido el {formatDate(item.reversedAt)}</Caption1>}
       </Card>)}</section>}
   </>;
 }
@@ -1293,6 +1320,8 @@ function TransactionsPage() {
 function AccountsPage() {
   const [showForm, setShowForm] = useState(false);
   const [editingAccount, setEditingAccount] = useState<AccountRecord | null>(null);
+  const [createAccountType, setCreateAccountType] = useState('checking');
+  const [editAccountType, setEditAccountType] = useState('checking');
   const [error, setError] = useState('');
   const queryClient = useQueryClient();
   const query = useQuery({ queryKey: ['accounts'], queryFn: api.listAccounts, refetchOnMount: 'always' });
@@ -1306,7 +1335,7 @@ function AccountsPage() {
   });
 
   const updateAccount = useMutation({
-    mutationFn: ({ accountId, input }: { accountId: string; input: { name: string; institution?: string | null; type: string } }) => api.updateFinancialAccount(accountId, input),
+    mutationFn: ({ accountId, input }: { accountId: string; input: { name: string; institution?: string | null; type: string; interest_type?: string | null; interest_rate?: string | null; interest_frequency?: string | null; interest_options?: string[] } }) => api.updateFinancialAccount(accountId, input),
     onSuccess: async () => {
       setEditingAccount(null);
       await queryClient.invalidateQueries();
@@ -1335,12 +1364,23 @@ function AccountsPage() {
     setError('');
     const form = event.currentTarget;
     const data = new FormData(form);
+    const type = String(data.get('type'));
+    const interestType = String(data.get('interest_type') || 'none');
+    const interestOptions = type === 'savings'
+      ? savingsAccountOptions.filter((option) => option === interestType)
+      : type === 'checking'
+        ? checkingAccountOptions.filter((option) => option === interestType)
+        : [];
     create.mutate({
       name: String(data.get('name')),
       institution: String(data.get('institution') ?? ''),
-      type: String(data.get('type')),
+      type,
       currency: String(data.get('currency')),
       opening_balance: String(data.get('opening_balance')),
+      interest_type: interestType === 'none' ? null : interestType,
+      interest_rate: String(data.get('interest_rate') || '') || null,
+      interest_frequency: String(data.get('interest_frequency') || '') || null,
+      interest_options: interestOptions,
     }, { onSuccess: () => { form.reset(); setShowForm(false); } });
   }
 
@@ -1356,6 +1396,10 @@ function AccountsPage() {
         name: String(data.get('name')),
         institution: String(data.get('institution') ?? ''),
         type: String(data.get('type')),
+        interest_type: String(data.get('interest_type') || 'none') === 'none' ? null : String(data.get('interest_type') || ''),
+        interest_rate: String(data.get('interest_rate') || '') || null,
+        interest_frequency: String(data.get('interest_frequency') || '') || null,
+        interest_options: String(data.get('interest_type') || '') ? [String(data.get('interest_type'))] : [],
       },
     });
   }
@@ -1398,9 +1442,10 @@ function AccountsPage() {
         <div className="form-grid">
           <Field label="Nombre de la cuenta" required><Input name="name" required maxLength={160} placeholder="ej. Cuenta Corriente BHD" /></Field>
           <Field label="Banco o institución"><Input name="institution" maxLength={160} placeholder="ej. Banco Popular" /></Field>
-          <Field label="Tipo de cuenta" required><select name="type" defaultValue="checking"><option value="checking">Cuenta Corriente</option><option value="savings">Cuenta de Ahorros</option><option value="cash">Efectivo</option><option value="other">Otro</option></select></Field>
+          <Field label="Tipo de cuenta" required><select name="type" value={createAccountType} onChange={(event) => setCreateAccountType(event.target.value)}><option value="checking">Cuenta Corriente</option><option value="savings">Cuenta de Ahorros</option><option value="cash">Efectivo</option><option value="other">Otro</option></select></Field>
           <input type="hidden" name="currency" value="DOP" />
           <Field label="Saldo inicial (DOP)" required><Input name="opening_balance" type="number" step="0.01" defaultValue="0.00" required /></Field>
+          {(createAccountType === 'checking' || createAccountType === 'savings') && <><Field label="Tipo de interés" required><select name="interest_type" defaultValue="none"><option value="none">Sin interés configurado</option>{(createAccountType === 'savings' ? savingsAccountOptions : checkingAccountOptions).map((option) => <option key={option} value={option}>{bankingInterestLabels[option]}</option>)}</select></Field><Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" placeholder="ej. 6.500" /></Field><Field label="Frecuencia"><select name="interest_frequency" defaultValue="monthly"><option value="daily">Diaria</option><option value="monthly">Mensual</option><option value="quarterly">Trimestral</option><option value="semiannual">Semestral</option><option value="annual">Anual</option></select></Field></>}
         </div>
         <Button type="submit" appearance="primary" disabled={create.isPending}>{create.isPending ? 'Guardando…' : 'Guardar cuenta'}</Button>
       </form>
@@ -1411,7 +1456,8 @@ function AccountsPage() {
         <div className="form-grid">
           <Field label="Nombre de la cuenta" required><Input name="name" defaultValue={editingAccount.name} required maxLength={160} /></Field>
           <Field label="Banco o institución"><Input name="institution" defaultValue={editingAccount.institution ?? ''} maxLength={160} /></Field>
-          <Field label="Tipo de cuenta" required><select name="type" defaultValue={editingAccount.type}><option value="checking">Cuenta Corriente</option><option value="savings">Cuenta de Ahorros</option><option value="cash">Efectivo</option><option value="other">Otro</option></select></Field>
+          <Field label="Tipo de cuenta" required><select name="type" value={editAccountType} onChange={(event) => setEditAccountType(event.target.value)}><option value="checking">Cuenta Corriente</option><option value="savings">Cuenta de Ahorros</option><option value="cash">Efectivo</option><option value="other">Otro</option></select></Field>
+          {(editAccountType === 'checking' || editAccountType === 'savings') && <><Field label="Tipo de interés" required><select name="interest_type" defaultValue={editingAccount.interestType ?? 'none'}><option value="none">Sin interés configurado</option>{(editAccountType === 'savings' ? savingsAccountOptions : checkingAccountOptions).map((option) => <option key={option} value={option}>{bankingInterestLabels[option]}</option>)}</select></Field><Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" defaultValue={editingAccount.interestRate ?? ''} /></Field><Field label="Frecuencia"><select name="interest_frequency" defaultValue={editingAccount.interestFrequency ?? 'monthly'}><option value="daily">Diaria</option><option value="monthly">Mensual</option><option value="quarterly">Trimestral</option><option value="semiannual">Semestral</option><option value="annual">Anual</option></select></Field></>}
         </div>
         <div style={{ display: 'flex', gap: '8px' }}>
           <Button type="submit" appearance="primary" disabled={updateAccount.isPending}>{updateAccount.isPending ? 'Guardando…' : 'Guardar cambios'}</Button>
@@ -1423,9 +1469,9 @@ function AccountsPage() {
       <section className="record-list">{query.data.map((account: AccountRecord) => <Card className="content-card record-card" key={account.id}>
         <div className="record-heading">
           <div><Subtitle1>{account.name}</Subtitle1><Caption1>{typeLabels[account.type] ?? account.type}{account.institution ? ` · ${account.institution}` : ''}</Caption1></div>
-          <strong>{account.balance}</strong>
+          <strong className={financialAmountClass(account.balance, account.type === 'credit_card' ? 'debt' : 'available')}>{account.balance}</strong>
         </div>
-        {account.type === 'credit_card' ? <Caption1>Tarjeta vinculada. Adminístrala desde <Link to="/payments">Pagos</Link>.</Caption1> : <div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
+        {account.type === 'credit_card' ? <Caption1>Tarjeta vinculada. Adminístrala desde <Link to="/payments">Pagos</Link>.</Caption1> : <><div>{(account.type === 'checking' || account.type === 'savings') && account.interestType && <Caption1>Interés configurado: <strong>{bankingInterestLabels[account.interestType] ?? account.interestType}{account.interestRate ? ` · ${account.interestRate}% anual` : ''}{account.interestFrequency ? ` · ${account.interestFrequency}` : ''}</strong></Caption1>}</div><div style={{ display: 'flex', gap: '10px', alignItems: 'center', flexWrap: 'wrap' }}>
           <details className="debt-action" style={{ flex: 1, minWidth: '200px' }}>
             <summary>Conciliar saldo real</summary>
             <form className="debt-action-form" onSubmit={(event) => submitReconcile(event, account)}>
@@ -1435,14 +1481,14 @@ function AccountsPage() {
             </form>
           </details>
           <div style={{ display: 'flex', gap: '8px' }}>
-            <Button appearance="subtle" size="small" onClick={() => setEditingAccount(account)}>Editar</Button>
+            <Button appearance="subtle" size="small" onClick={() => { setEditAccountType(account.type); setEditingAccount(account); }}>Editar</Button>
             <Button appearance="subtle" size="small" disabled={deleteAccount.isPending} onClick={() => {
               if (window.confirm(`¿Estás seguro de eliminar la cuenta "${account.name}"?`)) {
                 deleteAccount.mutate(account.id);
               }
             }}>Eliminar</Button>
           </div>
-        </div>}
+        </div></>}
       </Card>)}</section>}
   </>;
 }

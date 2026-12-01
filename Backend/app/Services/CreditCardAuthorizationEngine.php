@@ -59,11 +59,7 @@ class CreditCardAuthorizationEngine
         ];
     }
 
-    /**
-     * Evaluate whether a transaction amount can be authorized on the card,
-     * calculate overdraft fee if it enters/deepens overdraft, and check if
-     * (amount + fee) fits within remaining total capacity.
-     */
+    /** Evaluate whether a transaction fits within the card's authorized capacity. */
     public function authorizeTransaction(Debt $debt, string $amount, ?string $eventIdempotencyKey = null): array
     {
         $metrics = $this->getCapacityMetrics($debt);
@@ -117,20 +113,10 @@ class CreditCardAuthorizationEngine
         // Check if transaction enters or uses overdraft
         $usesOverdraft = bccomp($prospectiveBalance, $approvedLimit, 2) > 0;
 
-        $feeResult = $this->calculateOverdraftFee(
-            $debt,
-            $amount,
-            $usedBalance,
-            $prospectiveBalance,
-            $approvedLimit,
-            $usesOverdraft,
-            $eventIdempotencyKey,
-        );
-        $fee = $feeResult['fee'];
-        $tax = $feeResult['tax'];
-
-        $totalFeeWithTax = bcadd($fee, $tax, 2);
-        $totalCharge = bcadd($amount, $totalFeeWithTax, 2);
+        $fee = '0.00';
+        $tax = '0.00';
+        $totalFeeWithTax = '0.00';
+        $totalCharge = $amount;
 
         // Check if total charge exceeds remaining total capacity
         if (bccomp($totalCharge, $remainingCapacity, 2) > 0) {
@@ -159,71 +145,8 @@ class CreditCardAuthorizationEngine
             'total_fee' => $totalFeeWithTax,
             'total_charge' => $totalCharge,
             'metrics' => $metrics,
-            'fee_rule' => $feeResult['rule'],
+            'fee_rule' => null,
         ];
-    }
-
-    private function calculateOverdraftFee(
-        Debt $debt,
-        string $amount,
-        string $usedBalance,
-        string $prospectiveBalance,
-        string $approvedLimit,
-        bool $usesOverdraft,
-        ?string $eventIdempotencyKey,
-    ): array {
-        if (!$usesOverdraft) {
-            return ['fee' => '0.00', 'tax' => '0.00', 'rule' => null];
-        }
-
-        $overdraftPortion = bcsub($prospectiveBalance, $approvedLimit, 2);
-        // Compatibility fallback: explicit individual contract fields entered by the owner.
-        if ($debt->overdraft_fee_type !== 'none') {
-            $entersOverdraft = bccomp($usedBalance, $approvedLimit, 2) <= 0;
-            if (!$entersOverdraft) {
-                return ['fee' => '0.00', 'tax' => '0.00', 'rule' => null];
-            }
-
-            $fee = '0.00';
-            if ($debt->overdraft_fee_type === 'fixed') {
-                $fee = (string) $debt->overdraft_fee_amount;
-            } elseif ($debt->overdraft_fee_type === 'percentage') {
-                $pct = bcdiv((string) $debt->overdraft_fee_percentage, '100', 6);
-                $fee = bcmul($overdraftPortion, $pct, 2);
-            }
-
-            $tax = '0.00';
-            if (bccomp((string) $debt->overdraft_fee_tax_rate, '0.00', 2) > 0) {
-                $tax = bcmul($fee, bcdiv((string) $debt->overdraft_fee_tax_rate, '100', 6), 2);
-            }
-
-            return [
-                'fee' => $fee,
-                'tax' => $tax,
-                'rule' => [
-                    'id' => 'individual-contract',
-                    'trigger' => 'overdraft_entry',
-                    'formula_type' => $debt->overdraft_fee_type,
-                    'source_url' => null,
-                    'verification_status' => 'individual_contract',
-                ],
-            ];
-        }
-
-        return ['fee' => '0.00', 'tax' => '0.00', 'rule' => null];
-    }
-
-    public function feeEventIdempotencyKey(string $eventIdempotencyKey, int|string $ruleId): string
-    {
-        $hex = hash('sha256', 'overdraft_fee:' . $eventIdempotencyKey . ':' . $ruleId);
-        return sprintf(
-            '%s-%s-%s-%s-%s',
-            substr($hex, 0, 8),
-            substr($hex, 8, 4),
-            substr($hex, 12, 4),
-            substr($hex, 16, 4),
-            substr($hex, 20, 12),
-        );
     }
 
     private function formatDecimal(string $value): string

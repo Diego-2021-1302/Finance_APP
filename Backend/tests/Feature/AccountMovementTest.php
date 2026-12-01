@@ -3,6 +3,8 @@
 namespace Tests\Feature;
 
 use App\Models\Account;
+use App\Models\DebtBalanceMovement;
+use App\Models\Expense;
 use App\Models\FinancialTransaction;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -165,6 +167,61 @@ class AccountMovementTest extends TestCase
         $this->assertEquals('3000.00', (string) FinancialTransaction::where('account_id', $account->id)->sum('amount'));
     }
 
+    public function test_expense_category_summary_is_monthly_user_scoped_and_sorted_by_amount(): void
+    {
+        $user = User::factory()->create();
+        $account = Account::create([
+            'user_id' => $user->id,
+            'name' => 'Cuenta corriente',
+            'type' => 'checking',
+            'currency' => 'DOP',
+            'is_active' => true,
+        ]);
+        foreach ([
+            ['category' => 'Alimentación', 'amount' => '120.00', 'date' => '2026-12-01', 'key' => '123e4567-e89b-12d3-a456-426614174101'],
+            ['category' => 'Transporte', 'amount' => '300.00', 'date' => '2026-12-01', 'key' => '123e4567-e89b-12d3-a456-426614174102'],
+            ['category' => 'Alimentación', 'amount' => '80.00', 'date' => '2026-12-01', 'key' => '123e4567-e89b-12d3-a456-426614174103'],
+            ['category' => 'Salud', 'amount' => '900.00', 'date' => '2026-11-30', 'key' => '123e4567-e89b-12d3-a456-426614174104'],
+        ] as $item) {
+            Expense::query()->create([
+                'user_id' => $user->id,
+                'account_id' => $account->id,
+                'category' => $item['category'],
+                'amount' => $item['amount'],
+                'occurred_at' => $item['date'],
+                'description' => $item['category'],
+                'idempotency_key' => $item['key'],
+            ]);
+        }
+
+        $otherUser = User::factory()->create();
+        $otherAccount = Account::create([
+            'user_id' => $otherUser->id,
+            'name' => 'Otra cuenta',
+            'type' => 'checking',
+            'currency' => 'DOP',
+            'is_active' => true,
+        ]);
+        Expense::query()->create([
+            'user_id' => $otherUser->id,
+            'account_id' => $otherAccount->id,
+            'category' => 'Alquiler',
+            'amount' => '5000.00',
+            'occurred_at' => '2026-12-01',
+            'description' => 'Gasto de otro usuario',
+            'idempotency_key' => '123e4567-e89b-12d3-a456-426614174105',
+        ]);
+
+        $token = $user->createToken('test-token')->plainTextToken;
+        $this->withToken($token)->getJson('/api/v1/expenses/category-summary?from=2026-12-01&to=2026-12-01')
+            ->assertOk()
+            ->assertJsonPath('data.total', '500.00')
+            ->assertJsonPath('data.categories.0.category', 'Transporte')
+            ->assertJsonPath('data.categories.0.total', '300.00')
+            ->assertJsonPath('data.categories.1.category', 'Alimentación')
+            ->assertJsonPath('data.categories.1.total', '200.00');
+    }
+
     public function test_credit_card_expense_updates_debt_balance(): void
     {
         $user = User::factory()->create();
@@ -203,6 +260,22 @@ class AccountMovementTest extends TestCase
             'kind' => 'increase',
             'delta' => '1200.00',
         ]);
+
+        $expenseId = $response->json('data.id');
+        $this->withToken($token)->putJson("/api/v1/expenses/{$expenseId}", [
+            'account_id' => $account->id,
+            'category' => 'Compras',
+            'amount' => '1500.00',
+            'occurred_at' => now()->toDateString(),
+            'description' => 'Compra editada con tarjeta',
+        ])->assertOk();
+        $debtId = \App\Models\Debt::query()->where('account_id', $account->id)->value('id');
+        $this->assertSame('1500.00', (string) \App\Models\Debt::query()->findOrFail($debtId)->outstanding_amount);
+        $this->assertSame('1500.00', (string) DebtBalanceMovement::query()->where('debt_id', $debtId)->sum('delta'));
+
+        $this->withToken($token)->deleteJson("/api/v1/expenses/{$expenseId}")->assertOk();
+        $this->assertSame('0.00', (string) \App\Models\Debt::query()->findOrFail($debtId)->outstanding_amount);
+        $this->assertSame('0.00', (string) DebtBalanceMovement::query()->where('debt_id', $debtId)->sum('delta'));
     }
 
     public function test_internal_transfer_does_not_alter_total_user_wealth(): void

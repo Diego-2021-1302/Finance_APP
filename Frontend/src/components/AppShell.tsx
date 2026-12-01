@@ -2,16 +2,18 @@ import type { ReactElement } from 'react';
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   Avatar, Button, Divider, TabList, Tab, ToolbarButton, Body1, Badge,
+  Dialog, DialogSurface, DialogTitle, DialogBody, DialogContent,
 } from '@fluentui/react-components';
 import {
   HomeRegular, MoneyRegular, CalendarRegular,
-  WalletRegular, NavigationRegular, PersonMoneyRegular, SettingsRegular, CalculatorRegular,
+  WalletRegular, NavigationRegular, PersonMoneyRegular, SettingsRegular, CalculatorRegular, AddRegular, ArrowSwapRegular,
 } from '@fluentui/react-icons';
 import { useState, useEffect } from 'react';
 import { useQuery } from '@tanstack/react-query';
 import { api } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { useAppTheme } from '../theme/ThemeContext';
+
 import { PWAInstallPrompt } from './PWAInstallPrompt';
 import { MobileBottomNav } from './MobileBottomNav';
 
@@ -30,6 +32,7 @@ const navSections: NavSection[] = [
     { to: '/', label: 'Inicio', icon: <HomeRegular /> },
     { to: '/income', label: 'Ingresos', icon: <PersonMoneyRegular /> },
     { to: '/expenses', label: 'Gastos', icon: <MoneyRegular /> },
+    { to: '/transfers', label: 'Transferencias', icon: <ArrowSwapRegular /> },
     { to: '/payments', label: 'Pagos', icon: <CalendarRegular /> },
     { to: '/accounts', label: 'Cuentas', icon: <WalletRegular /> },
   ] },
@@ -49,7 +52,8 @@ export function AppShell() {
   const location = useLocation();
   const navigate = useNavigate();
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
-  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
+  const [quickAddOpen, setQuickAddOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(() => localStorage.getItem('ghost-finance-sidebar') === 'collapsed');
 
   useEffect(() => {
     const previousOverflow = document.body.style.overflow;
@@ -83,7 +87,11 @@ export function AppShell() {
             aria-label="Alternar menú lateral"
             title={sidebarCollapsed ? 'Expandir menú' : 'Contraer menú'}
             icon={<NavigationRegular />}
-            onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+            onClick={() => {
+              const next = !sidebarCollapsed;
+              setSidebarCollapsed(next);
+              localStorage.setItem('ghost-finance-sidebar', next ? 'collapsed' : 'expanded');
+            }}
             style={{ marginRight: '6px' }}
           />
           <Link to="/" className="brand">
@@ -92,7 +100,7 @@ export function AppShell() {
               <span className="brand-name">GHOST FINANCE</span>
             </div>
           </Link>
-          <Divider vertical className="desktop-only" style={{ height: '20px', margin: '0 12px', borderColor: 'rgba(0,210,255,0.2)' }} />
+          <Divider vertical className="desktop-only" style={{ height: '20px', margin: '0 12px', borderColor: 'var(--border)' }} />
           <h1 className="page-title desktop-only" style={{ margin: 0, fontSize: '14.5px', fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
             {pageTitle}
           </h1>
@@ -100,6 +108,9 @@ export function AppShell() {
 
         {/* Topbar Right Group */}
         <div className="topbar-right-group" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <Button className="desktop-only" appearance="primary" icon={<AddRegular />} onClick={() => setQuickAddOpen(true)}>
+            Nuevo movimiento
+          </Button>
           <div className="period-pill desktop-only" style={{ textTransform: 'capitalize' }}>
             {currentDateFormatted}
           </div>
@@ -172,6 +183,8 @@ export function AppShell() {
 
       <MobileBottomNav
         isMoreOpen={mobileMenuOpen}
+        isQuickAddOpen={quickAddOpen}
+        onToggleQuickAdd={() => setQuickAddOpen((open) => !open)}
         onToggleMobileMenu={() => setMobileMenuOpen((open) => !open)}
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onNavigate={handleNavClick}
@@ -180,6 +193,22 @@ export function AppShell() {
         userName={user?.name ?? 'Usuario'}
         userEmail={user?.email}
       />
+
+      <Dialog open={quickAddOpen} onOpenChange={(_, data) => setQuickAddOpen(data.open)}>
+        <DialogSurface className="quick-add-dialog">
+          <DialogBody>
+            <DialogTitle>Nuevo movimiento</DialogTitle>
+            <DialogContent>
+              <div className="quick-add-grid">
+                <Button appearance="primary" icon={<MoneyRegular />} onClick={() => { setQuickAddOpen(false); navigate('/expenses'); }}>Registrar gasto</Button>
+                <Button appearance="secondary" icon={<PersonMoneyRegular />} onClick={() => { setQuickAddOpen(false); navigate('/income'); }}>Registrar ingreso</Button>
+                <Button appearance="secondary" icon={<WalletRegular />} onClick={() => { setQuickAddOpen(false); navigate('/transfers'); }}>Transferir dinero</Button>
+                <Button appearance="secondary" icon={<CalendarRegular />} onClick={() => { setQuickAddOpen(false); navigate('/payments'); }}>Registrar pago</Button>
+              </div>
+            </DialogContent>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
     </div>
   );
 }

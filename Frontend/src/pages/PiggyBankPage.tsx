@@ -7,6 +7,7 @@ import {
 import { SparkleRegular } from '@fluentui/react-icons';
 import { api } from '../api';
 import { LoadingState, ErrorState } from '../components/DataState';
+import { financialAmountClass } from '../utils/money';
 import type { PiggyBankCalendarDay } from '../types';
 
 export function PiggyBankPage() {
@@ -127,7 +128,7 @@ export function PiggyBankPage() {
         {/* Top Balance Display */}
         <div className="piggy-balance-display">
           <span className="piggy-currency-symbol">RD$</span>
-          <span className="piggy-balance-amount">
+          <span className={`piggy-balance-amount ${financialAmountClass(piggyData.total_balance, 'available')}`}>
             {parseFloat(piggyData.total_balance).toLocaleString('es-DO', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
           </span>
         </div>
@@ -157,7 +158,7 @@ export function PiggyBankPage() {
             </div>
 
             <div className="piggy-sub-caption">
-              <SparkleRegular style={{ color: '#f59e0b', verticalAlign: 'middle', marginRight: '6px' }} />
+              <SparkleRegular style={{ color: 'var(--color-warning)', verticalAlign: 'middle', marginRight: '6px' }} />
               ¡Ahorra conmigo!
             </div>
 
@@ -231,7 +232,7 @@ export function PiggyBankPage() {
           <div className="piggy-inline-form-box">
             <div className="piggy-inline-form-header">
               <h3>Retirar de la Alcancía</h3>
-              <p>Disponible: <strong>{piggyData.formatted_balance}</strong></p>
+              <p>Disponible: <strong className={financialAmountClass(piggyData.total_balance, 'available')}>{piggyData.formatted_balance}</strong></p>
             </div>
 
             <form onSubmit={handleWithdrawSubmit} className="piggy-form" autoComplete="off">
@@ -381,7 +382,7 @@ export function PiggyBankPage() {
                       {activeDayDetails.items.map((item) => (
                         <div key={item.id} className="day-detail-row">
                           <span>{item.time} {item.note ? `· ${item.note}` : ''}</span>
-                          <strong style={{ color: item.type === 'deposit' ? 'var(--primary)' : '#ff4d4f' }}>
+                          <strong style={{ color: item.type === 'deposit' ? 'var(--primary)' : 'var(--color-danger)' }}>
                             {item.type === 'deposit' ? '+' : '-'}{item.formatted_amount}
                           </strong>
                         </div>

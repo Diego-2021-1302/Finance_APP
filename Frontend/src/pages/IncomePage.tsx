@@ -5,6 +5,7 @@ import { api, createUuid } from '../api';
 import { financialQueryKeys } from '../api/queryKeys';
 import { decimalToMinor, minorToDecimal } from '../utils/money';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
+import { financialAmountClass } from '../utils/money';
 
 const today = new Date();
 const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -67,7 +68,7 @@ export function IncomePage() {
   return <div style={{ display: 'grid', gap: 16 }}>
     {message && <MessageBar><MessageBarBody>{message}</MessageBarBody></MessageBar>}
     <div className="metric-grid">
-      <Card className="metric-card"><Caption1>Ingresos recibidos</Caption1><div className="metric-value">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(received)}</div></Card>
+      <Card className="metric-card"><Caption1>Ingresos recibidos</Caption1><div className={`metric-value ${financialAmountClass(received, 'income')}`}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(received)}</div></Card>
       <Card className="metric-card"><Caption1>Ingresos previstos pendientes</Caption1><div className="metric-value">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalExpected)}</div></Card>
       <Card className="metric-card"><Caption1>Próximo ingreso</Caption1><div className="metric-value">{incomes.data.find((item) => item.status !== 'Recibido')?.source ?? 'Sin próximos ingresos'}</div></Card>
     </div>

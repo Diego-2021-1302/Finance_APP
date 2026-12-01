@@ -5,6 +5,8 @@ import { api } from '../api';
 import { financialQueryKeys } from '../api/queryKeys';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
 import { getPayPeriod } from '../utils/payPeriod';
+import { formatDate } from '../utils/date';
+import { financialAmountClass } from '../utils/money';
 
 export function PlanningPage() {
   const queryClient = useQueryClient();
@@ -103,20 +105,20 @@ export function PlanningPage() {
         {financialPlan.isPending ? <LoadingState /> : financialPlan.isError ? <ErrorState onRetry={() => void financialPlan.refetch()} /> : plan && (
           <>
             <div className="form-grid" style={{ marginTop: '14px' }}>
-              <div><Caption1>Saldo neto en cuentas DOP</Caption1><Subtitle1>{money(plan.account_balance)}</Subtitle1></div>
+              <div><Caption1>Saldo neto en cuentas DOP</Caption1><Subtitle1 className={financialAmountClass(plan.account_balance, 'available')}>{money(plan.account_balance)}</Subtitle1></div>
               <div><Caption1>Reservas virtuales existentes</Caption1><Subtitle1>{money(plan.virtual_reserves)}</Subtitle1></div>
-              <div><Caption1>Disponible para asignar</Caption1><Subtitle1>{money(plan.allocatable_now)}</Subtitle1></div>
-              <div><Caption1>Propuesta para compromisos</Caption1><Subtitle1>{money(plan.suggested_total)}</Subtitle1></div>
-              <div><Caption1>Dinero libre después del plan</Caption1><Subtitle1>{money(plan.free_after_plan)}</Subtitle1></div>
-              <div><Caption1>Compromisos sin cobertura</Caption1><Subtitle1>{money(plan.uncovered_total)}</Subtitle1></div>
+              <div><Caption1>Disponible para asignar</Caption1><Subtitle1 className={financialAmountClass(plan.allocatable_now, 'available')}>{money(plan.allocatable_now)}</Subtitle1></div>
+              <div><Caption1>Propuesta para compromisos</Caption1><Subtitle1 className="financial-negative">{money(plan.suggested_total)}</Subtitle1></div>
+              <div><Caption1>Dinero libre después del plan</Caption1><Subtitle1 className={financialAmountClass(plan.free_after_plan, 'available')}>{money(plan.free_after_plan)}</Subtitle1></div>
+              <div><Caption1>Compromisos sin cobertura</Caption1><Subtitle1 className="financial-negative">{money(plan.uncovered_total)}</Subtitle1></div>
             </div>
             <Subtitle1>Pagos y distribución sugerida</Subtitle1>
             {plan.obligations.length === 0 ? <EmptyState label="No hay vencimientos pendientes confirmados en el periodo." /> : (
               <div style={{ display: 'grid', gap: '8px', marginTop: '10px' }}>
                 {plan.obligations.map((item: typeof plan.obligations[number]) => (
                   <div key={item.occurrence_id} className="record-heading">
-                    <div><strong>{item.name}</strong><Caption1>{item.due_date}{item.overdue ? ' · Vencido' : ''} · Pendiente: {money(item.amount_due)}</Caption1><Caption1>Mínimo/cuota: {item.minimum_confirmed ? money(item.minimum_required) : 'No confirmado'} · Tasa anual: {item.annual_interest_rate}%</Caption1><Caption1>Interés simple orientativo a 30 días: {money(item.estimated_30_day_interest_if_unpaid)}</Caption1><Caption1>{item.reason}</Caption1></div>
-                    <div><strong>Asignar: {money(item.suggested_reserve)}</strong>{Number(item.shortfall) > 0 && <Caption1>Faltante: {money(item.shortfall)}</Caption1>}</div>
+                    <div><strong>{item.name}</strong><Caption1>{formatDate(item.due_date)}{item.overdue ? ' · Vencido' : ''} · Pendiente: <span className="financial-negative">{money(item.amount_due)}</span></Caption1><Caption1>Mínimo/cuota: {item.minimum_confirmed ? <span className="financial-negative">{money(item.minimum_required)}</span> : 'No confirmado'} · Tasa anual: {item.annual_interest_rate}%</Caption1><Caption1>Interés simple orientativo a 30 días: <span className="financial-negative">{money(item.estimated_30_day_interest_if_unpaid)}</span></Caption1><Caption1>{item.reason}</Caption1></div>
+                    <div><strong className="financial-negative">Asignar: {money(item.suggested_reserve)}</strong>{Number(item.shortfall) > 0 && <Caption1>Faltante: <span className="financial-negative">{money(item.shortfall)}</span></Caption1>}</div>
                   </div>
                 ))}
               </div>
@@ -235,7 +237,7 @@ export function PlanningPage() {
           <div style={{ display: 'grid', gap: '8px', marginTop: '12px' }}>
             {imports.data.map((item) => (
               <div key={item.id} className="record-heading">
-                <div><Subtitle1>{item.description}</Subtitle1><Caption1>{item.occurred_at} · {item.status}</Caption1></div>
+                <div><Subtitle1>{item.description}</Subtitle1><Caption1>{formatDate(item.occurred_at)} · {item.status}</Caption1></div>
                 <strong>RD$ {item.amount}</strong>
                 {item.status !== 'confirmed' && (
                   <div style={{ display: 'flex', gap: '6px' }}>

@@ -113,10 +113,10 @@ export function PWAInstallPrompt() {
                 <p>Sigue estos sencillos pasos para instalar <strong>GHOST FINANCE</strong> como app nativa:</p>
                 <ol>
                   <li>
-                    Toca el botón <strong>Compartir</strong> <ShareRegular style={{ color: '#00d2ff', verticalAlign: 'middle' }} /> en la barra inferior de Safari.
+                    Toca el botón <strong>Compartir</strong> <ShareRegular style={{ color: 'var(--primary)', verticalAlign: 'middle' }} /> en la barra inferior de Safari.
                   </li>
                   <li>
-                    Desplázate hacia abajo y selecciona <strong>Agregar al inicio</strong> <AddSquareRegular style={{ color: '#00d2ff', verticalAlign: 'middle' }} />.
+                    Desplázate hacia abajo y selecciona <strong>Agregar al inicio</strong> <AddSquareRegular style={{ color: 'var(--primary)', verticalAlign: 'middle' }} />.
                   </li>
                   <li>
                     Toca <strong>Agregar</strong> en la esquina superior derecha. ¡Listo!

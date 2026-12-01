@@ -104,26 +104,24 @@ class OverdraftAndFeeEngineTest extends TestCase
 
         $response->assertCreated();
 
-        // Outstanding amount: 48000 + 5000 (purchase) + 500 (fee) = 53500.00
+        // The authorized overdraft permits the purchase; bank fees are entered manually.
         $debt->refresh();
-        $this->assertEquals('53500.00', (string) $debt->outstanding_amount);
+        $this->assertEquals('53000.00', (string) $debt->outstanding_amount);
 
-        // Verify overdraft fee movement exists
-        $this->assertDatabaseHas('debt_balance_movements', [
+        $this->assertDatabaseMissing('debt_balance_movements', [
             'debt_id' => $debt->id,
             'kind' => 'overdraft_fee',
-            'delta' => '500.00',
         ]);
 
-        // Metrics: Used balance 53,500. Used overdraft = 3,500. Remaining overdraft = 6,500
+        // Metrics: Used balance 53,000. Used overdraft = 3,000. Remaining overdraft = 7,000
         $engine = app(CreditCardAuthorizationEngine::class);
         $metrics = $engine->getCapacityMetrics($debt);
 
-        $this->assertEquals('53500.00', $metrics['used_balance']);
+        $this->assertEquals('53000.00', $metrics['used_balance']);
         $this->assertEquals('0.00', $metrics['remaining_approved_credit']);
-        $this->assertEquals('3500.00', $metrics['used_overdraft']);
-        $this->assertEquals('6500.00', $metrics['remaining_overdraft']);
-        $this->assertEquals('6500.00', $metrics['remaining_total_capacity']);
+        $this->assertEquals('3000.00', $metrics['used_overdraft']);
+        $this->assertEquals('7000.00', $metrics['remaining_overdraft']);
+        $this->assertEquals('7000.00', $metrics['remaining_total_capacity']);
     }
 
     public function test_scenario_b2_purchase_uses_overdraft_with_percentage_fee_and_tax(): void
@@ -150,7 +148,7 @@ class OverdraftAndFeeEngineTest extends TestCase
         $account = Account::where('user_id', $user->id)->where('name', 'Visa Pct Fee')->firstOrFail();
         $debt = Debt::where('user_id', $user->id)->where('name', 'Visa Pct Fee')->firstOrFail();
 
-        // Purchase: RD$5,000 -> prospective 53,000 -> overdraft portion 3,000 -> 2% fee = 60.00 -> 15% tax = 9.00 -> total fee = 69.00
+        // The purchase uses authorized overdraft, but the bank's fee is not estimated.
         $response = $this->withToken($token)->postJson('/api/v1/expenses', [
             'account_id' => $account->id,
             'category' => 'Equipos',
@@ -162,14 +160,12 @@ class OverdraftAndFeeEngineTest extends TestCase
 
         $response->assertCreated();
 
-        // Outstanding amount: 48,000 + 5,000 + 69 = 53,069.00
         $debt->refresh();
-        $this->assertEquals('53069.00', (string) $debt->outstanding_amount);
+        $this->assertEquals('53000.00', (string) $debt->outstanding_amount);
 
-        $this->assertDatabaseHas('debt_balance_movements', [
+        $this->assertDatabaseMissing('debt_balance_movements', [
             'debt_id' => $debt->id,
             'kind' => 'overdraft_fee',
-            'delta' => '69.00',
         ]);
     }
 
@@ -415,7 +411,7 @@ class OverdraftAndFeeEngineTest extends TestCase
         $this->assertEquals('confirmed', $debt->limit_status);
     }
 
-    public function test_entry_fee_is_charged_once_and_reversed_with_its_expense(): void
+    public function test_entering_overdraft_does_not_create_an_automatic_fee(): void
     {
         $user = User::factory()->create();
         $token = $user->createToken('test-token')->plainTextToken;
@@ -461,7 +457,7 @@ class OverdraftAndFeeEngineTest extends TestCase
             ->where('debt_id', $debt->id)
             ->where('kind', 'overdraft_fee')
             ->count();
-        $this->assertEquals(1, $feeCount);
+        $this->assertEquals(0, $feeCount);
 
         $expense = Expense::where('user_id', $user->id)
             ->where('idempotency_key', $firstKey)
@@ -472,11 +468,9 @@ class OverdraftAndFeeEngineTest extends TestCase
 
         $debt->refresh();
         $this->assertEquals('50000.00', (string) $debt->outstanding_amount);
-        $this->assertDatabaseHas('debt_balance_movements', [
+        $this->assertDatabaseMissing('debt_balance_movements', [
             'debt_id' => $debt->id,
-            'kind' => 'reversal',
-            'delta' => '-500.00',
-            'event_idempotency_key' => $firstKey,
+            'kind' => 'overdraft_fee',
         ]);
     }
 

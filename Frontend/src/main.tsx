@@ -31,8 +31,9 @@ if ('serviceWorker' in navigator && import.meta.env.PROD) {
     );
   });
 } else if ('serviceWorker' in navigator) {
-  // Allow SW in dev mode for testing PWA capabilities
-  navigator.serviceWorker.register('/sw.js').catch(() => {});
+  void navigator.serviceWorker.getRegistrations()
+    .then((registrations) => Promise.all(registrations.map((registration) => registration.unregister())))
+    .catch(() => undefined);
 }
 
 ReactDOM.createRoot(document.getElementById('root')!).render(

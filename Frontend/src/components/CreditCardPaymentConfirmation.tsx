@@ -36,8 +36,8 @@ export function CreditCardPaymentConfirmation({
         </div>
         <div style={{ display: 'grid', gap: '8px', marginTop: '12px', fontSize: '13px' }}>
           <div><strong>Medio de Pago:</strong> {cardName}</div>
-          <div><strong>Monto Cargado:</strong> RD$ {amount.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</div>
-          {estimatedFee > 0 && <div><strong>Comisión por Sobregiro:</strong> RD$ {estimatedFee.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</div>}
+          <div><strong>Monto Cargado:</strong> <span className="financial-negative">RD$ {amount.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</span></div>
+          {estimatedFee > 0 && <div><strong>Comisión por Sobregiro:</strong> <span className="financial-negative">RD$ {estimatedFee.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</span></div>}
           <Caption1 style={{ marginTop: '8px', color: 'var(--muted)' }}>
             Nota: Registro contable interno. No afirma haber ejecutado una transacción bancaria en vivo sin integración autorizada del emisor.
           </Caption1>
@@ -62,14 +62,14 @@ export function CreditCardPaymentConfirmation({
         <div><strong>Tarjeta Seleccionada:</strong> {cardName}</div>
         <div><strong>Crédito Aprobado Disponible:</strong> RD$ {availableApprovedCredit.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</div>
         <div><strong>Sobregiro Disponible:</strong> RD$ {availableOverdraft.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</div>
-        <div><strong>Monto a Cargar:</strong> <strong style={{ color: 'var(--primary)' }}>RD$ {amount.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</strong></div>
+        <div><strong>Monto a Cargar:</strong> <strong className="financial-negative">RD$ {amount.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</strong></div>
       </div>
 
       {usesOverdraft && (
         <MessageBar intent="warning" style={{ marginTop: '12px' }}>
           <MessageBarBody>
             <AlertRegular style={{ verticalAlign: 'middle', marginRight: '6px' }} />
-            <strong>Atención:</strong> Esta compra utiliza RD$ {overdraftAmount.toLocaleString('es-DO', { minimumFractionDigits: 2 })} de sobregiro autorizado. Se evaluarán los cargos contractuales por sobregiro según las condiciones del producto.
+            <strong>Atención:</strong> Esta compra utiliza <span className="financial-negative">RD$ {overdraftAmount.toLocaleString('es-DO', { minimumFractionDigits: 2 })}</span> de sobregiro autorizado. Se evaluarán los cargos contractuales por sobregiro según las condiciones del producto.
           </MessageBarBody>
         </MessageBar>
       )}

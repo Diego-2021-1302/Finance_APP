@@ -843,6 +843,12 @@ PROMPT;
                     'minimum_payment' => '0.00',
                     'minimum_payment_confirmed' => false,
                 ]);
+                app(\App\Services\DebtBalanceLedger::class)->ensureOpeningBalance(
+                    $debt,
+                    null,
+                    now(),
+                    'Initial balance from chat assistant',
+                );
 
                 return [
                     'type' => 'debt',

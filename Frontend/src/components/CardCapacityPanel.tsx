@@ -1,5 +1,6 @@
 import { Card, Caption1, Badge, Subtitle1 } from '@fluentui/react-components';
 import { ShieldCheckmarkRegular, AlertRegular } from '@fluentui/react-icons';
+import { financialAmountClass } from '../utils/money';
 
 export interface CreditCardCapacityMetrics {
   approved_credit_limit: string;
@@ -53,9 +54,9 @@ export function CardCapacityPanel({ cardName, institutionName, metrics, official
           {overdraftLimitNum > 0 && <span>Sobregiro: {overdraftPct.toFixed(0)}%</span>}
         </div>
         <div style={{ display: 'flex', height: '10px', background: 'rgba(255, 255, 255, 0.08)', borderRadius: '6px', overflow: 'hidden' }}>
-          <div style={{ width: `${normalCreditPct}%`, background: 'var(--primary)', height: '100%', transition: 'width 0.3s' }} title="Crédito aprobado utilizado" />
+          <div style={{ width: `${normalCreditPct}%`, background: 'var(--color-danger)', height: '100%', transition: 'width 0.3s' }} title="Crédito aprobado utilizado" />
           {overdraftLimitNum > 0 && (
-            <div style={{ width: `${overdraftPct}%`, background: '#ff4d4f', height: '100%', transition: 'width 0.3s' }} title="Sobregiro utilizado" />
+            <div style={{ width: `${overdraftPct}%`, background: 'var(--color-danger)', height: '100%', transition: 'width 0.3s' }} title="Sobregiro utilizado" />
           )}
         </div>
       </div>
@@ -72,11 +73,11 @@ export function CardCapacityPanel({ cardName, institutionName, metrics, official
         </div>
         <div>
           <Caption1>Capacidad Total</Caption1>
-          <div><strong style={{ color: 'var(--primary)' }}>RD$ {numberFormat(approvedLimitNum + overdraftLimitNum)}</strong></div>
+          <div><strong>RD$ {numberFormat(approvedLimitNum + overdraftLimitNum)}</strong></div>
         </div>
         <div>
           <Caption1>Saldo Utilizado</Caption1>
-          <div><strong style={{ color: isOverdraftActive ? '#ff4d4f' : 'var(--text)' }}>RD$ {numberFormat(usedBalanceNum)}</strong></div>
+          <div><strong className={financialAmountClass(usedBalanceNum, 'debt')}>RD$ {numberFormat(usedBalanceNum)}</strong></div>
         </div>
         <div>
           <Caption1>Aprobado Restante</Caption1>

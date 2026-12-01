@@ -40,7 +40,7 @@ class RecordCommitmentPayment
             $account = Account::query()->where('user_id', $user->id)->whereKey($input['account_id'])->lockForUpdate()->firstOrFail();
             $commitment = Commitment::query()->where('user_id', $user->id)->whereKey($occurrence->commitment_id)->lockForUpdate()->firstOrFail();
             $remaining = $this->remainingDue($occurrence);
-            $isAmortized = in_array($commitment->type, ['loan', 'credit_card'], true);
+            $isAmortized = $commitment->type === 'loan';
 
             if ($account->type === 'credit_card' && in_array($commitment->type, ['loan', 'credit_card'], true)) {
                 throw ValidationException::withMessages([
@@ -198,7 +198,7 @@ class RecordCommitmentPayment
 
             $amortization->execute($commitment);
             $commitment->refresh();
-            $isAmortized = in_array($commitment->type, ['loan', 'credit_card'], true);
+            $isAmortized = $commitment->type === 'loan';
             $balancePaidOff = $isAmortized && bccomp((string) $commitment->current_balance, '0.00', 2) === 0;
 
             if ($balancePaidOff) {
@@ -215,7 +215,7 @@ class RecordCommitmentPayment
                     ->orderBy('id')
                     ->value('due_date');
                 $baseDay = Carbon::parse($firstDueDate ?? $occurrence->due_date)->day;
-                $nextDueDate = $this->recurrence->nextDueDate($occurrence->due_date, $commitment->frequency, $baseDay);
+                $nextDueDate = $this->recurrence->nextDueDate($occurrence->due_date, $commitment->frequency, $baseDay, $commitment->type === 'loan');
                 if ($nextDueDate !== null) {
                     $commitment->update(['next_due_date' => $nextDueDate]);
                 }

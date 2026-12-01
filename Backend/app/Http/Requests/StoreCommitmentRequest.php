@@ -42,7 +42,6 @@ class StoreCommitmentRequest extends FormRequest
                 'payment_grace_days' => ['required', 'integer', 'between:1,31'],
                 'statement_balance' => ['nullable', 'numeric', 'min:0'],
                 'card_payment_mode' => ['nullable', 'in:minimum,statement'],
-                'interest_rate' => ['nullable', 'numeric', 'between:0,100'],
                 'minimum_payment' => ['nullable', 'numeric', 'gte:0'],
                 'credit_limit' => ['nullable', 'numeric', 'min:0'],
                 'approved_credit_limit' => ['nullable', 'numeric', 'min:0'],
@@ -64,10 +63,6 @@ class StoreCommitmentRequest extends FormRequest
                 'card_benefits.*' => ['string', 'max:255'],
                 'card_payment_methods' => ['nullable', 'array'],
                 'card_payment_methods.*' => ['string', 'max:255'],
-                'overdraft_fee_type' => ['nullable', 'string', 'in:none,fixed,percentage,cutoff_fixed,cutoff_percentage,cutoff_both,cutoff_daily'],
-                'overdraft_fee_amount' => ['nullable', 'numeric', 'min:0'],
-                'overdraft_fee_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
-                'overdraft_fee_tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
                 'notes' => ['nullable', 'string', 'max:2000'],
             ];
         }
@@ -104,10 +99,6 @@ class StoreCommitmentRequest extends FormRequest
             'credit_limit' => ['nullable', 'numeric', 'min:0'],
             'approved_credit_limit' => ['nullable', 'numeric', 'min:0'],
             'authorized_overdraft_limit' => ['nullable', 'numeric', 'min:0'],
-            'overdraft_fee_type' => ['nullable', 'string', 'in:none,fixed,percentage,cutoff_fixed,cutoff_percentage,cutoff_both,cutoff_daily'],
-            'overdraft_fee_amount' => ['nullable', 'numeric', 'min:0'],
-            'overdraft_fee_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
-            'overdraft_fee_tax_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
             'notes' => ['nullable', 'string', 'max:2000'],
         ];
     }

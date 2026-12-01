@@ -62,7 +62,7 @@ class GenerateCommitmentOccurrences extends Command
                             ]
                         );
 
-                        $next = $recurrence->nextDueDate($currentDueDate, $commitment->frequency, $baseDay);
+                        $next = $recurrence->nextDueDate($currentDueDate, $commitment->frequency, $baseDay, $commitment->type === 'loan');
                         if (!$next || $next->equalTo($currentDueDate)) {
                             break;
                         }

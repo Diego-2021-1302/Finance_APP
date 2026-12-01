@@ -25,6 +25,10 @@ class AccountController extends Controller
                 'institution' => $data['institution'] ?? null,
                 'type' => $data['type'],
                 'currency' => $data['currency'],
+                'interest_type' => $data['interest_type'] ?? null,
+                'interest_rate' => $data['interest_rate'] ?? null,
+                'interest_frequency' => $data['interest_frequency'] ?? null,
+                'interest_options' => $data['interest_options'] ?? null,
             ]);
             if (bccomp($data['opening_balance'], '0.00', 2) !== 0) {
                 FinancialTransaction::query()->create([
@@ -71,12 +75,21 @@ class AccountController extends Controller
             'name' => ['required', 'string', 'max:160'],
             'institution' => ['nullable', 'string', 'max:160'],
             'type' => ['required', 'string', 'in:checking,savings,cash,credit_card,other'],
+            'interest_type' => ['nullable', 'string', 'in:savings_yield,promotional_yield,interest_tax_withholding,savings_maintenance_fee,dormant_account_fee,savings_transfer_fee,checking_interest_yield,overdraft_interest,negative_balance_interest,late_account_interest,checking_maintenance_fee,insufficient_funds_fee,domestic_transfer_fee,interbank_transfer_fee,cash_withdrawal_fee,atm_fee,check_rejection_fee,account_statement_fee,debit_card_replacement_fee,checkbook_fee,other_bank_charge,none'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+            'interest_frequency' => ['nullable', 'string', 'in:daily,monthly,quarterly,semiannual,annual'],
+            'interest_options' => ['nullable', 'array'],
+            'interest_options.*' => ['string', 'in:savings_yield,promotional_yield,interest_tax_withholding,savings_maintenance_fee,dormant_account_fee,savings_transfer_fee,checking_interest_yield,overdraft_interest,negative_balance_interest,late_account_interest,checking_maintenance_fee,insufficient_funds_fee,domestic_transfer_fee,interbank_transfer_fee,cash_withdrawal_fee,atm_fee,check_rejection_fee,account_statement_fee,debit_card_replacement_fee,checkbook_fee,other_bank_charge'],
         ]);
 
         $record->update([
             'name' => $validated['name'],
             'institution' => $validated['institution'] ?? null,
             'type' => $validated['type'],
+            'interest_type' => $validated['interest_type'] ?? null,
+            'interest_rate' => $validated['interest_rate'] ?? null,
+            'interest_frequency' => $validated['interest_frequency'] ?? null,
+            'interest_options' => $validated['interest_options'] ?? null,
         ]);
 
         return response()->json(['data' => $this->serialize($record->refresh())]);
@@ -180,6 +193,10 @@ class AccountController extends Controller
             'authorized_overdraft_limit' => $account->authorized_overdraft_limit,
             'outstanding_amount' => $outstandingAmount,
             'available_credit_capacity' => $availableCapacity,
+            'interest_type' => $account->interest_type,
+            'interest_rate' => $account->interest_rate,
+            'interest_frequency' => $account->interest_frequency,
+            'interest_options' => $account->interest_options ?? [],
         ];
     }
 }

@@ -109,6 +109,8 @@ class FinancialReportProjectionTest extends TestCase
             ->assertJsonPath('data.summary.pending_obligations', '3050.00')
             ->assertJsonPath('data.summary.projected_closing_balance', '10256.28')
             ->assertJsonPath('data.summary.maximum_shortfall', '0.00')
+            ->assertJsonPath('data.obligations.0.occurrence_id', CommitmentOccurrence::query()->where('commitment_id', Commitment::query()->where('name', 'Electricidad')->value('id'))->value('id'))
+            ->assertJsonPath('data.obligations.0.commitment_id', Commitment::query()->where('name', 'Electricidad')->value('id'))
             ->assertJsonPath('data.allocations.0.status', 'projected');
     }
 
@@ -130,7 +132,7 @@ class FinancialReportProjectionTest extends TestCase
             'occurred_at' => now(),
             'kind' => 'account_opening',
         ]);
-        Debt::query()->create([
+        $debt = Debt::query()->create([
             'user_id' => $user->id,
             'name' => 'Préstamo vehículo',
             'kind' => 'loan',
@@ -145,6 +147,7 @@ class FinancialReportProjectionTest extends TestCase
             ->assertOk()
             ->assertJsonPath('data.summary.pending_obligations', '5000.00')
             ->assertJsonPath('data.obligations.0.amount_original', '100000.00')
-            ->assertJsonPath('data.obligations.0.amount_pending', '5000.00');
+            ->assertJsonPath('data.obligations.0.amount_pending', '5000.00')
+            ->assertJsonPath('data.obligations.0.debt_id', $debt->id);
     }
 }

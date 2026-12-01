@@ -154,7 +154,7 @@ class CreditCardStatementTest extends TestCase
         }
     }
 
-    public function test_financing_interest_is_daily_on_unpaid_statement_principal_and_posted_once(): void
+    public function test_card_cutoffs_do_not_generate_financing_interest_or_overdraft_charges(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-02-16 12:00:00'));
 
@@ -165,35 +165,35 @@ class CreditCardStatementTest extends TestCase
 
             $this->artisan('finance:process-card-cutoffs')->assertSuccessful();
 
-            $interest = DebtBalanceMovement::query()
-                ->where('debt_id', $debt->id)
-                ->where('kind', 'financing_interest')
-                ->firstOrFail();
-            $this->assertSame('6.70', $interest->delta);
-            $this->assertSame('556.70', $debt->fresh()->outstanding_amount);
+            $this->assertDatabaseMissing('debt_balance_movements', [
+                'debt_id' => $debt->id,
+                'kind' => 'financing_interest',
+            ]);
+            $this->assertDatabaseMissing('debt_balance_movements', [
+                'debt_id' => $debt->id,
+                'kind' => 'overdraft_fee',
+            ]);
+            $this->assertSame('550.00', $debt->fresh()->outstanding_amount);
             $this->assertDatabaseHas('credit_card_statements', [
                 'commitment_id' => $commitment->id,
                 'statement_date' => '2026-02-15',
-                'closing_balance' => '556.70',
+                'closing_balance' => '550.00',
             ]);
 
             $this->artisan('finance:process-card-cutoffs')->assertSuccessful();
-            $this->assertDatabaseCount('debt_balance_movements', 6);
-            $this->assertSame('556.70', $debt->fresh()->outstanding_amount);
+            $this->assertDatabaseMissing('debt_balance_movements', [
+                'debt_id' => $debt->id,
+                'kind' => 'financing_interest',
+            ]);
 
             Carbon::setTestNow(Carbon::parse('2026-03-16 12:00:00'));
             $this->artisan('finance:process-card-cutoffs')->assertSuccessful();
-            $this->assertDatabaseHas('debt_balance_movements', [
-                'debt_id' => $debt->id,
-                'kind' => 'financing_interest',
-                'delta' => '3.85',
-                'occurred_at' => '2026-03-15 23:59:59',
-            ]);
             $this->assertDatabaseHas('credit_card_statements', [
                 'commitment_id' => $commitment->id,
                 'statement_date' => '2026-03-15',
-                'closing_balance' => '585.55',
+                'closing_balance' => '575.00',
             ]);
+            $this->assertSame('575.00', $debt->fresh()->outstanding_amount);
         } finally {
             Carbon::setTestNow();
         }

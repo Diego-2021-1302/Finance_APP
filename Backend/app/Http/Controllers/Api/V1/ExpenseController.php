@@ -13,6 +13,40 @@ use Illuminate\Http\Request;
 
 class ExpenseController extends Controller
 {
+    public function categorySummary(Request $request): JsonResponse
+    {
+        $validated = $request->validate([
+            'from' => ['required', 'date'],
+            'to' => ['required', 'date', 'after_or_equal:from'],
+        ]);
+
+        $categories = Expense::query()
+            ->where('user_id', $request->user()->id)
+            ->whereDate('occurred_at', '>=', $validated['from'])
+            ->whereDate('occurred_at', '<=', $validated['to'])
+            ->selectRaw('category, SUM(amount) as total, COUNT(*) as expense_count')
+            ->groupBy('category')
+            ->orderByRaw('SUM(amount) DESC')
+            ->orderBy('category')
+            ->get();
+
+        $total = '0.00';
+        foreach ($categories as $category) {
+            $total = bcadd($total, (string) $category->total, 2);
+        }
+
+        return response()->json(['data' => [
+            'from' => $validated['from'],
+            'to' => $validated['to'],
+            'total' => $total,
+            'categories' => $categories->map(fn ($category) => [
+                'category' => $category->category,
+                'total' => (string) $category->total,
+                'count' => (int) $category->expense_count,
+            ])->values(),
+        ]]);
+    }
+
     public function index(Request $request): JsonResponse
     {
         $validated = $request->validate([

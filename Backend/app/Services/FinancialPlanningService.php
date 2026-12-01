@@ -73,7 +73,7 @@ class FinancialPlanningService
                 $minimum = $minimumConfirmed ? (string) ($debt?->minimum_payment ?? '0.00') : '0.00';
             }
 
-            $obligations[] = $this->serializeObligation(
+            $obligation = $this->serializeObligation(
                 'commitment-occurrence:' . $occurrence->id,
                 'commitment',
                 $commitment?->name ?? 'Compromiso',
@@ -84,6 +84,9 @@ class FinancialPlanningService
                 $minimumConfirmed,
                 $commitment?->type ?? 'other'
             );
+            $obligation['occurrence_id'] = $occurrence->id;
+            $obligation['commitment_id'] = $commitment?->id;
+            $obligations[] = $obligation;
         }
 
         $standaloneDebts = Debt::query()->where('user_id', $userId)->whereNull('commitment_id')->where('outstanding_amount', '>', 0)->get();
@@ -109,7 +112,7 @@ class FinancialPlanningService
                 continue;
             }
 
-            $obligations[] = $this->serializeObligation(
+            $obligation = $this->serializeObligation(
                 'debt:' . $debt->id,
                 'debt',
                 $debt->name,
@@ -120,6 +123,8 @@ class FinancialPlanningService
                 $minimumConfirmed,
                 $debt->kind
             );
+            $obligation['debt_id'] = $debt->id;
+            $obligations[] = $obligation;
         }
 
         usort($obligations, fn($a, $b) => strcmp($a['due_date'], $b['due_date']) ?: strcmp($a['id'], $b['id']));
@@ -263,6 +268,7 @@ class FinancialPlanningService
             'id' => $id,
             'occurrence_id' => str_starts_with($id, 'commitment-occurrence:') ? (int) substr($id, strrpos($id, ':') + 1) : null,
             'commitment_id' => null,
+            'debt_id' => null,
             'name' => $name,
             'type' => $type,
             'source_type' => $sourceType,

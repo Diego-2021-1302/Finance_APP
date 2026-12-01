@@ -1,8 +1,8 @@
 import type {
-  AccountRecord, CalendarEvent, CashFlowReport, CommitmentRecord, DashboardSummary, DebtBalancePoint, DebtRecord, DebtStatementRecord, ExpenseRecord, FinanceInsights,
+  AccountRecord, CalendarEvent, CashFlowReport, CommitmentRecord, DashboardSummary, DebtBalancePoint, DebtCardMovementRecord, DebtPayPeriodHistory, DebtRecord, DebtStatementRecord, ExpenseCategorySummary, ExpenseRecord, FinanceInsights,
   IncomeRecord, Preferences, TransactionRecord, TransferRecord, User, ChatMessageItem,
   Budget, Reserve, ImportedTransaction,
-  PiggyBankData, FinancialPlan, InterestCutReport,
+  PiggyBankData, FinancialPlan, InterestCutHistory, InterestCutReport,
 } from '../types';
 
 export interface ApiClient {
@@ -12,16 +12,19 @@ export interface ApiClient {
   createAccount(input: { name: string; email: string; password: string }): Promise<User>;
   getDashboardSummary(): Promise<DashboardSummary>;
   getDebtHistory(): Promise<Array<import('../types').DebtHistoryPoint>>;
+  getDebtPayPeriodHistory(): Promise<DebtPayPeriodHistory>;
   getDebtBalanceHistory(): Promise<DebtBalancePoint[]>;
   getFinanceInsights(): Promise<FinanceInsights>;
   getFinancialPlan(days?: number): Promise<FinancialPlan>;
   getInterestCut(): Promise<InterestCutReport>;
+  getInterestCutHistory(): Promise<InterestCutHistory>;
+  getExpenseCategorySummary(from: string, to: string): Promise<ExpenseCategorySummary>;
   listIncomes(): Promise<IncomeRecord[]>;
   createIncome(input: { source: string; amount: string; expected_date: string; frequency?: string; recurrence_day?: number; recurrence_second_day?: number }): Promise<IncomeRecord>;
   updateIncome(incomeId: string, input: { source: string; amount: string; expected_date: string }): Promise<IncomeRecord>;
   deleteIncome(incomeId: string): Promise<{ message: string }>;
   recordReceipt(incomeId: string, input: { amount: string; account_id: string; received_at: string; idempotency_key: string }): Promise<{ amount: string; balance: string }>;
-  listCommitments(filters?: { status?: 'active' | 'inactive' | 'all'; type?: string; institution?: string; search?: string; sort?: 'due' | 'amount' | 'name'; page?: number; per_page?: number }): Promise<{ commitments: CommitmentRecord[]; occurrences: CommitmentRecord[]; summary: { pending_period: string; overdue: string; paid_period: string; pending_debt: string; active_count: number }; meta: { total: number; per_page: number; current_page: number; last_page: number } }>;
+  listCommitments(filters?: { status?: 'active' | 'inactive' | 'all'; type?: string; institution?: string; search?: string; sort?: 'due' | 'amount' | 'name'; page?: number; per_page?: number }): Promise<{ commitments: CommitmentRecord[]; occurrences: CommitmentRecord[]; summary: { pending_period: string; overdue: string; paid_period: string; pending_debt: string; card_balance_total: string; loan_balance_total: string; active_count: number }; meta: { total: number; per_page: number; current_page: number; last_page: number } }>;
   createCommitment(input: {
     name: string;
     type: NonNullable<CommitmentRecord['type']>;
@@ -42,9 +45,6 @@ export interface ApiClient {
     notes?: string | null;
     approved_credit_limit?: string | null;
     authorized_overdraft_limit?: string | null;
-    overdraft_fee_type?: string;
-    overdraft_fee_amount?: string;
-    overdraft_fee_percentage?: string;
     limit_status?: 'unknown' | 'confirmed' | 'pending_verification' | 'special_rules';
     special_rules_documented?: boolean;
     special_rules_source?: string | null;
@@ -81,9 +81,6 @@ export interface ApiClient {
     notes?: string | null;
     approved_credit_limit?: string | null;
     authorized_overdraft_limit?: string | null;
-    overdraft_fee_type?: string;
-    overdraft_fee_amount?: string;
-    overdraft_fee_percentage?: string;
     limit_status?: 'unknown' | 'confirmed' | 'pending_verification' | 'special_rules';
     special_rules_documented?: boolean;
     special_rules_source?: string | null;
@@ -105,8 +102,8 @@ export interface ApiClient {
   recordCommitmentPayment(commitmentId: string, occurrenceId: string, input: { amount: string; account_id: string; paid_at: string; idempotency_key: string }): Promise<{ amount: string; remaining_due: string }>;
   reversePayment(paymentId: string, input: { reason: string; idempotency_key: string }): Promise<{ reversed: boolean; reason: string }>;
   listAccounts(): Promise<AccountRecord[]>;
-  createFinancialAccount(input: { name: string; institution: string; type: string; currency: string; opening_balance: string }): Promise<AccountRecord>;
-  updateFinancialAccount(accountId: string, input: { name: string; institution?: string | null; type: string }): Promise<AccountRecord>;
+  createFinancialAccount(input: { name: string; institution: string; type: string; currency: string; opening_balance: string; interest_type?: string | null; interest_rate?: string | null; interest_frequency?: string | null; interest_options?: string[] }): Promise<AccountRecord>;
+  updateFinancialAccount(accountId: string, input: { name: string; institution?: string | null; type: string; interest_type?: string | null; interest_rate?: string | null; interest_frequency?: string | null; interest_options?: string[] }): Promise<AccountRecord>;
   deleteFinancialAccount(accountId: string): Promise<{ id: string; deleted: boolean }>;
   archiveAccount(accountId: string): Promise<{ id: string; archived: boolean }>;
   reconcileAccount(accountId: string, input: { target_balance: string; reason: string }): Promise<AccountRecord>;
@@ -120,11 +117,13 @@ export interface ApiClient {
   listTransactions(filters?: { from?: string; to?: string; account_id?: string; q?: string }): Promise<TransactionRecord[]>;
   listDebts(): Promise<DebtRecord[]>;
   listDebtStatements(debtId: string): Promise<DebtStatementRecord[]>;
+  listDebtMovements(debtId: string): Promise<DebtCardMovementRecord[]>;
   createDebt(input: { name: string; kind: string; outstanding_amount: string; minimum_payment?: string | null; due_date: string | null; last_four: string | null; idempotency_key: string; loan_number?: string | null; institution?: string | null; installment_amount?: string | null; next_payment_date?: string | null; recurrence?: 'biweekly' | 'monthly' | null; maturity_date?: string | null; card_product_name?: string | null; approved_credit_limit?: string | null; authorized_overdraft_limit?: string | null; statement_balance?: string | null; statement_day?: number | null; payment_grace_days?: number | null }): Promise<DebtRecord>;
   updateDebt(debtId: string, input: { name: string; kind: string; outstanding_amount: string; minimum_payment?: string | null; due_date?: string | null; last_four?: string | null; loan_number?: string | null; institution?: string | null; installment_amount?: string | null; next_payment_date?: string | null; recurrence?: 'biweekly' | 'monthly' | null; maturity_date?: string | null; card_product_name?: string | null; approved_credit_limit?: string | null; authorized_overdraft_limit?: string | null; statement_balance?: string | null; statement_day?: number | null; payment_grace_days?: number | null }): Promise<DebtRecord>;
   deleteDebt(debtId: string): Promise<{ id: string; deleted: boolean }>;
   updateDebtMinimumPayment(debtId: string, input: { minimum_payment: string; due_date?: string | null }): Promise<DebtRecord>;
   increaseDebt(debtId: string, input: { amount: string; description: string; occurred_at: string; idempotency_key: string }): Promise<DebtRecord>;
+  recordCardCharge(debtId: string, input: { charge_type: string; amount: string; occurred_at: string; description?: string | null; idempotency_key: string }): Promise<{ outstanding: string }>;
   recordDebtPayment(debtId: string, input: { amount: string; account_id: string | null; paid_at: string; idempotency_key: string; payment_type?: 'total' | 'statement' | 'minimum' | 'custom' }): Promise<{ outstanding: string }>;
   previewCreditCardAuthorization(debtId: string, amount: string): Promise<{
     previous_balance: string;
@@ -141,15 +140,6 @@ export interface ApiClient {
     total_fee: string;
     total_charge: string;
     fee_rule: { id: number | string; trigger: string; formula_type: string; source_url: string | null; verification_status: string } | null;
-    contractual_conditions: {
-      annual_interest_rate: string;
-      is_promotional: boolean;
-      effective_source: string;
-      fee_source: string;
-      verified_official_source: string | null;
-      rule_used: string;
-      operation_date: string;
-    };
   }>;
   listCalendar(from: string, to: string): Promise<CalendarEvent[]>;
   getCashFlowReport(from: string, to: string, groupBy: string): Promise<CashFlowReport>;

@@ -98,10 +98,6 @@ class TransactionService
                         'approved_credit_limit' => $account->approved_credit_limit ?? $account->credit_limit,
                         'authorized_overdraft_limit' => $account->authorized_overdraft_limit ?? '0.00',
                         'limit_status' => ($account->limit_status && $account->limit_status !== 'unknown') ? $account->limit_status : 'confirmed',
-                        'overdraft_fee_type' => $account->overdraft_fee_type ?? 'none',
-                        'overdraft_fee_amount' => $account->overdraft_fee_amount ?? '0.00',
-                        'overdraft_fee_percentage' => $account->overdraft_fee_percentage ?? '0.00',
-                        'overdraft_fee_tax_rate' => $account->overdraft_fee_tax_rate ?? '0.00',
                     ]);
                 }
 
@@ -125,24 +121,6 @@ class TransactionService
                     'idempotency_key' => (string) $input['idempotency_key'],
                     'event_idempotency_key' => (string) $input['idempotency_key'],
                 ]);
-
-                // Record overdraft fee movement if applicable
-                if (bccomp($auth['total_fee'], '0.00', 2) > 0) {
-                    $rule = $auth['fee_rule'];
-                    $ruleId = $rule['id'] ?? 'individual-contract';
-                    $feeKey = $authEngine->feeEventIdempotencyKey((string) $input['idempotency_key'], $ruleId);
-                    \App\Models\DebtBalanceMovement::query()->create([
-                        'user_id' => $user->id,
-                        'debt_id' => $debt->id,
-                        'account_id' => $account->id,
-                        'kind' => 'overdraft_fee',
-                        'delta' => $auth['total_fee'],
-                        'description' => sprintf('Comisión por sobregiro (%s) [fee-rule:%s]', $input['description'], $ruleId),
-                        'occurred_at' => $occurredAt,
-                        'idempotency_key' => $feeKey,
-                        'event_idempotency_key' => (string) $input['idempotency_key'],
-                    ]);
-                }
 
                 $debt->update([
                     'outstanding_amount' => bcadd((string) $debt->outstanding_amount, $auth['total_charge'], 2),
@@ -281,6 +259,15 @@ class TransactionService
             $newAccount = Account::query()->where('user_id', $user->id)->where('is_active', true)->whereKey($input['account_id'])->lockForUpdate()->firstOrFail();
             $oldAccount = Account::query()->where('user_id', $user->id)->whereKey($expense->account_id)->firstOrFail();
             $occurredAt = Carbon::parse($input['occurred_at']);
+            $cardAccountIds = array_values(array_unique(array_filter([
+                $oldAccount->type === 'credit_card' ? $oldAccount->id : null,
+                $newAccount->type === 'credit_card' ? $newAccount->id : null,
+            ])));
+            $debtBalancesBefore = \App\Models\Debt::query()
+                ->where('user_id', $user->id)
+                ->whereIn('account_id', $cardAccountIds)
+                ->get(['id', 'outstanding_amount'])
+                ->keyBy('id');
 
             if ($newAccount->type !== 'credit_card') {
                 $currentBalance = (string) ($newAccount->transactions()->sum('amount') ?: '0.00');
@@ -341,6 +328,26 @@ class TransactionService
                 'reference_number' => $input['reference_number'] ?? null,
             ]);
 
+            foreach ($debtBalancesBefore as $debtId => $debtBefore) {
+                $debtAfter = \App\Models\Debt::query()->where('user_id', $user->id)->whereKey($debtId)->first();
+                if (!$debtAfter) {
+                    continue;
+                }
+                $balanceAdjustment = bcsub((string) $debtAfter->outstanding_amount, (string) $debtBefore->outstanding_amount, 2);
+                if (bccomp($balanceAdjustment, '0.00', 2) !== 0) {
+                    \App\Models\DebtBalanceMovement::query()->create([
+                        'user_id' => $user->id,
+                        'debt_id' => $debtAfter->id,
+                        'account_id' => $debtAfter->account_id,
+                        'kind' => 'adjustment',
+                        'delta' => $balanceAdjustment,
+                        'description' => 'Ajuste por edición de gasto con tarjeta',
+                        'occurred_at' => now(),
+                        'idempotency_key' => Str::uuid()->toString(),
+                    ]);
+                }
+            }
+
             return ['expense' => $expense->refresh(), 'account' => $newAccount->refresh()];
         }, 3);
     }
@@ -393,6 +400,16 @@ class TransactionService
                             $feeTotal,
                             2,
                         ),
+                    ]);
+                    \App\Models\DebtBalanceMovement::query()->create([
+                        'user_id' => $user->id,
+                        'debt_id' => $debt->id,
+                        'account_id' => $account->id,
+                        'kind' => 'adjustment',
+                        'delta' => bcsub('0.00', (string) $expense->amount, 2),
+                        'description' => 'Ajuste por eliminación de gasto con tarjeta',
+                        'occurred_at' => now(),
+                        'idempotency_key' => Str::uuid()->toString(),
                     ]);
                 }
             }

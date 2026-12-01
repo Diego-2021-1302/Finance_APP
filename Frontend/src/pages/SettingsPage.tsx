@@ -5,6 +5,8 @@ import { api } from '../api';
 import { useAuth } from '../auth/AuthContext';
 import { ErrorState, LoadingState } from '../components/DataState';
 import { useAppTheme } from '../theme/ThemeContext';
+import { normalizeSettingsPhoto } from '../utils/settingsPhoto';
+
 import type { Preferences } from '../types';
 
 export function SettingsPage() {
@@ -29,7 +31,10 @@ export function SettingsPage() {
     },
   });
   const uploadPhoto = useMutation({
-    mutationFn: ({ type, photo }: { type: 'profile' | 'piggy-bank'; photo: File }) => api.uploadSettingsPhoto(type, photo),
+    mutationFn: async ({ type, photo }: { type: 'profile' | 'piggy-bank'; photo: File }) => {
+      const normalizedPhoto = await normalizeSettingsPhoto(photo);
+      return api.uploadSettingsPhoto(type, normalizedPhoto);
+    },
     onSuccess: async (preferences) => {
       setDraft(preferences);
       queryClient.setQueryData(['settings'], preferences);
@@ -57,14 +62,14 @@ export function SettingsPage() {
         <div style={{ display: 'grid', gap: '4px' }}><Subtitle1>Personalización</Subtitle1><Caption1>Elige las imágenes que verás en tu espacio.</Caption1></div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <Avatar name={user?.name ?? 'Usuario'} image={draft.profilePhotoUrl ? { src: draft.profilePhotoUrl } : undefined} size={56} />
-          <label style={{ display: 'grid', gap: '6px' }}>Foto de perfil<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => selectPhoto('profile', event)} /></label>
+          <label style={{ display: 'grid', gap: '6px' }}>Foto de perfil<input type="file" accept="image/*,.heic,.heif" onChange={(event) => selectPhoto('profile', event)} /></label>
         </div>
-        <Caption1>PNG, JPG o WebP; máximo 5 MB.</Caption1>
+        <Caption1>Las fotos de iPhone se convierten y ajustan automáticamente.</Caption1>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <img src={draft.piggyBankPhotoUrl ?? '/logo.png'} alt="Vista previa de la alcancía" style={{ width: 64, height: 64, borderRadius: 8, objectFit: 'cover' }} />
-          <label style={{ display: 'grid', gap: '6px' }}>Foto del botón de la alcancía<input type="file" accept="image/png,image/jpeg,image/webp" onChange={(event) => selectPhoto('piggy-bank', event)} /></label>
+          <label style={{ display: 'grid', gap: '6px' }}>Foto del botón de la alcancía<input type="file" accept="image/*,.heic,.heif" onChange={(event) => selectPhoto('piggy-bank', event)} /></label>
         </div>
-        {uploadPhoto.isPending && <Caption1>Subiendo imagen…</Caption1>}
+        {uploadPhoto.isPending && <Caption1>Preparando y subiendo imagen…</Caption1>}
       </Card>
       <Card className="content-card settings-card">
         <div style={{ display: 'grid', gap: '4px' }}><Subtitle1>Frecuencia de cobro</Subtitle1><Caption1>Define qué vencimientos se incluyen en tu próximo periodo.</Caption1></div>

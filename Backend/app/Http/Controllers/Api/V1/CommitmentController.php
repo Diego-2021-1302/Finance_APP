@@ -28,6 +28,7 @@ class CommitmentController extends Controller
         unset($data['minimum_payment']);
 
         if (($data['type'] ?? null) === 'credit_card') {
+            $data['interest_rate'] = null;
             $data['statement_balance'] = $data['statement_balance'] ?? $data['current_balance'];
             $data['card_payment_mode'] = $data['card_payment_mode'] ?? 'statement';
             $data['amount'] = CreditCardPaymentTarget::amount(
@@ -78,10 +79,6 @@ class CommitmentController extends Controller
                 $lateFee = $data['late_fee'] ?? null;
                 $cardBenefits = $data['card_benefits'] ?? null;
                 $cardPaymentMethods = $data['card_payment_methods'] ?? null;
-                $feeType = $data['overdraft_fee_type'] ?? 'none';
-                $feeAmount = $data['overdraft_fee_amount'] ?? '0.00';
-                $feePct = $data['overdraft_fee_percentage'] ?? '0.00';
-                $feeTax = $data['overdraft_fee_tax_rate'] ?? '0.00';
 
                 $commitment->update([
                     'credit_limit' => $approvedLimit,
@@ -102,10 +99,6 @@ class CommitmentController extends Controller
                     'late_fee' => $lateFee,
                     'card_benefits' => $cardBenefits,
                     'card_payment_methods' => $cardPaymentMethods,
-                    'overdraft_fee_type' => $feeType,
-                    'overdraft_fee_amount' => $feeAmount,
-                    'overdraft_fee_percentage' => $feePct,
-                    'overdraft_fee_tax_rate' => $feeTax,
                 ]);
 
                 $account = \App\Models\Account::query()->where('user_id', $user->id)
@@ -144,10 +137,6 @@ class CommitmentController extends Controller
                         'late_fee' => $lateFee,
                         'card_benefits' => $cardBenefits,
                         'card_payment_methods' => $cardPaymentMethods,
-                        'overdraft_fee_type' => $feeType,
-                        'overdraft_fee_amount' => $feeAmount,
-                        'overdraft_fee_percentage' => $feePct,
-                        'overdraft_fee_tax_rate' => $feeTax,
                     ]);
                 } else {
                     $account->update([
@@ -175,10 +164,6 @@ class CommitmentController extends Controller
                         'late_fee' => $lateFee,
                         'card_benefits' => $cardBenefits,
                         'card_payment_methods' => $cardPaymentMethods,
-                        'overdraft_fee_type' => $feeType,
-                        'overdraft_fee_amount' => $feeAmount,
-                        'overdraft_fee_percentage' => $feePct,
-                        'overdraft_fee_tax_rate' => $feeTax,
                     ]);
                 }
 
@@ -222,10 +207,6 @@ class CommitmentController extends Controller
                         'late_fee' => $lateFee,
                         'card_benefits' => $cardBenefits,
                         'card_payment_methods' => $cardPaymentMethods,
-                        'overdraft_fee_type' => $feeType,
-                        'overdraft_fee_amount' => $feeAmount,
-                        'overdraft_fee_percentage' => $feePct,
-                        'overdraft_fee_tax_rate' => $feeTax,
                     ]);
                 } else {
                     if ($minimumPayment !== null) {
@@ -249,10 +230,6 @@ class CommitmentController extends Controller
                         'special_rules_documented' => $specialRulesDocumented,
                         'special_rules_source' => $specialRulesSource,
                         'special_rules_reference' => $specialRulesReference,
-                        'overdraft_fee_type' => $feeType,
-                        'overdraft_fee_amount' => $feeAmount,
-                        'overdraft_fee_percentage' => $feePct,
-                        'overdraft_fee_tax_rate' => $feeTax,
                     ])->save();
                 }
 
@@ -295,7 +272,7 @@ class CommitmentController extends Controller
         return response()->json(['data' => $this->serializeCommitment($commitment)], 201);
     }
 
-    public function index(Request $request): JsonResponse
+    public function index(Request $request, \App\Services\DebtBalanceSummary $balanceSummary): JsonResponse
     {
         $userId = $request->user()->id;
         $status = $request->string('status')->toString() ?: 'active';
@@ -441,7 +418,8 @@ class CommitmentController extends Controller
             ->whereNotNull('commitment_occurrence_id')
             ->whereBetween('paid_at', [$monthStart, $monthEnd])
             ->sum('amount');
-        $pendingDebt = \App\Models\Debt::query()->where('user_id', $userId)->sum('outstanding_amount');
+        $balanceTotals = $balanceSummary->forUser($userId);
+        $pendingDebt = $balanceTotals['total_balance'];
 
         return response()->json([
             'commitments' => collect($commitments->items())->map(fn (Commitment $item) => $this->serializeCommitment($item))->concat($standaloneDebtItems)->values(),
@@ -486,6 +464,8 @@ class CommitmentController extends Controller
                 'overdue' => $overdue,
                 'paid_period' => $paidPeriod,
                 'pending_debt' => (string) ($pendingDebt ?: '0.00'),
+                'card_balance_total' => $balanceTotals['card_balance_total'],
+                'loan_balance_total' => $balanceTotals['loan_balance_total'],
                 'active_count' => $activeCommitments->count() + (is_object($standaloneDebtItems) ? $standaloneDebtItems->count() : 0),
             ],
             'meta' => [
@@ -513,13 +493,9 @@ class CommitmentController extends Controller
                 'card_payment_mode' => ['sometimes', 'in:minimum,statement'],
                 'statement_day' => ['nullable', 'integer', 'between:1,31'],
                 'payment_grace_days' => ['nullable', 'integer', 'between:1,31'],
-                'interest_rate' => ['nullable', 'numeric', 'between:0,100'],
                 'approved_credit_limit' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
                 'authorized_overdraft_limit' => ['nullable', 'numeric', 'min:0', 'decimal:0,2'],
                 'limit_status' => ['sometimes', 'in:unknown,confirmed,pending_verification,special_rules'],
-                'overdraft_fee_type' => ['nullable', 'in:none,fixed,percentage,cutoff_fixed,cutoff_percentage,cutoff_both,cutoff_daily'],
-                'overdraft_fee_amount' => ['nullable', 'numeric', 'min:0'],
-                'overdraft_fee_percentage' => ['nullable', 'numeric', 'min:0', 'max:100'],
                 'card_product_name' => ['nullable', 'string', 'max:160'],
                 'card_variant' => ['nullable', 'string', 'max:160'],
                 'card_network' => ['nullable', 'string', 'in:Visa,Mastercard,Amex,Discover,Otra'],
@@ -563,13 +539,10 @@ class CommitmentController extends Controller
                     'amount' => $targetAmount,
                     'statement_day' => $validated['statement_day'] ?? $record->statement_day,
                     'payment_grace_days' => $validated['payment_grace_days'] ?? $record->payment_grace_days,
-                    'interest_rate' => $validated['interest_rate'] ?? $record->interest_rate ?? '0.00',
+                    'interest_rate' => null,
                     'approved_credit_limit' => $validated['approved_credit_limit'] ?? null,
                     'credit_limit' => $validated['approved_credit_limit'] ?? null,
                     'authorized_overdraft_limit' => $validated['authorized_overdraft_limit'] ?? '0.00',
-                    'overdraft_fee_type' => $validated['overdraft_fee_type'] ?? 'none',
-                    'overdraft_fee_amount' => $validated['overdraft_fee_amount'] ?? '0.00',
-                    'overdraft_fee_percentage' => $validated['overdraft_fee_percentage'] ?? '0.00',
                     'limit_status' => $validated['limit_status'] ?? (($validated['approved_credit_limit'] ?? null) !== null ? 'confirmed' : 'unknown'),
                     'card_product_name' => $validated['card_product_name'] ?? $record->card_product_name,
                     'card_variant' => $validated['card_variant'] ?? $record->card_variant,
@@ -614,7 +587,20 @@ class CommitmentController extends Controller
                         $debtAttributes['minimum_payment'] = $minimumPayment ?? '0.00';
                         $debtAttributes['minimum_payment_confirmed'] = $minimumConfirmed;
                     }
+                    $balanceAdjustment = bcsub((string) $validated['current_balance'], (string) $record->debt->outstanding_amount, 2);
                     $record->debt->update($debtAttributes);
+                    if (bccomp($balanceAdjustment, '0.00', 2) !== 0) {
+                        DebtBalanceMovement::query()->create([
+                            'user_id' => $record->user_id,
+                            'debt_id' => $record->debt->id,
+                            'account_id' => $record->debt->account_id,
+                            'kind' => 'adjustment',
+                            'delta' => $balanceAdjustment,
+                            'description' => 'Ajuste manual de saldo de tarjeta',
+                            'occurred_at' => now(),
+                            'idempotency_key' => Str::uuid()->toString(),
+                        ]);
+                    }
                 }
 
                 $occurrence = CommitmentOccurrence::query()
@@ -656,8 +642,35 @@ class CommitmentController extends Controller
                 'notes' => ['nullable', 'string', 'max:2000'],
             ]);
 
-            DB::transaction(function () use ($record, $validated) {
+            $scheduleChanged = $record->frequency !== $validated['frequency']
+                || $record->next_due_date?->toDateString() !== $validated['next_due_date']
+                || ($validated['type'] === 'loan' && $validated['frequency'] === 'biweekly');
+
+            DB::transaction(function () use ($record, $validated, $scheduleChanged) {
                 $record->update($validated);
+
+                if ($scheduleChanged) {
+                    CommitmentOccurrence::query()
+                        ->where('commitment_id', $record->id)
+                        ->where('status', 'scheduled')
+                        ->whereDoesntHave('payments')
+                        ->delete();
+
+                    CommitmentOccurrence::query()->firstOrCreate(
+                        [
+                            'commitment_id' => $record->id,
+                            'due_date' => $validated['next_due_date'],
+                            'schedule_version' => 1,
+                        ],
+                        [
+                            'user_id' => $record->user_id,
+                            'amount_due' => $validated['amount'],
+                            'status' => 'scheduled',
+                        ]
+                    );
+
+                    return;
+                }
 
                 CommitmentOccurrence::query()
                     ->where('commitment_id', $record->id)
@@ -768,7 +781,7 @@ class CommitmentController extends Controller
             'reference_number' => $item->reference_number,
             'institution' => $item->institution,
             'current_balance' => $item->current_balance,
-            'interest_rate' => $item->interest_rate,
+            'interest_rate' => $item->type === 'credit_card' ? null : $item->interest_rate,
             'statement_day' => $item->statement_day,
             'payment_grace_days' => $item->payment_grace_days,
             'statement_balance' => $item->statement_balance,
@@ -793,9 +806,6 @@ class CommitmentController extends Controller
             'late_fee' => $item->late_fee,
             'card_benefits' => $item->card_benefits,
             'card_payment_methods' => $item->card_payment_methods,
-            'overdraft_fee_type' => $item->overdraft_fee_type,
-            'overdraft_fee_amount' => $item->overdraft_fee_amount,
-            'overdraft_fee_percentage' => $item->overdraft_fee_percentage,
             'category' => $item->category,
             'maturity_date' => $item->maturity_date?->toDateString(),
             'notes' => $item->notes,
@@ -820,10 +830,6 @@ class CommitmentController extends Controller
                 'source' => $conditions['explanation'],
             ];
             $data['amortization'] = $amortization;
-        }
-
-        if ($item->type === 'credit_card' && $item->debt) {
-            $data['contract_conditions'] = app(\App\Services\FinancialProductEngine::class)->resolveApplicableConditions($item);
         }
 
         if ($item->type === 'credit_card' && $item->debt) {

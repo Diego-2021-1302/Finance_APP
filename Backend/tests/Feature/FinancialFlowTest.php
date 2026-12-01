@@ -5,8 +5,11 @@ namespace Tests\Feature;
 use App\Models\Account;
 use App\Models\Commitment;
 use App\Models\CommitmentOccurrence;
+use App\Models\Debt;
+use App\Models\DebtBalanceMovement;
 use App\Models\Income;
 use App\Models\User;
+use App\Models\UserPreference;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -107,6 +110,154 @@ class FinancialFlowTest extends TestCase
             ->assertJsonCount(1, 'commitments')
             ->assertJsonPath('commitments.0.name', 'Seguro archivado')
             ->assertJsonPath('commitments.0.is_active', false);
+    }
+
+    public function test_commitment_summary_sums_card_and_loan_balances_without_double_counting_linked_loans(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test-token')->plainTextToken;
+
+        Debt::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Tarjeta principal',
+            'kind' => 'credit_card',
+            'outstanding_amount' => '12500.00',
+            'minimum_payment' => '500.00',
+        ]);
+        Debt::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Préstamo independiente',
+            'kind' => 'loan',
+            'outstanding_amount' => '18000.00',
+            'minimum_payment' => '1200.00',
+        ]);
+
+        $linkedLoan = Commitment::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Préstamo vinculado',
+            'type' => 'loan',
+            'amount' => '1500.00',
+            'frequency' => 'monthly',
+            'next_due_date' => now()->addDays(15)->toDateString(),
+            'opening_balance' => '30000.00',
+            'current_balance' => '30000.00',
+            'is_active' => true,
+        ]);
+        $linkedDebt = Debt::query()->create([
+            'user_id' => $user->id,
+            'commitment_id' => $linkedLoan->id,
+            'name' => 'Préstamo vinculado',
+            'kind' => 'loan',
+            'outstanding_amount' => '27500.00',
+            'minimum_payment' => '1500.00',
+        ]);
+        $linkedLoan->update(['debt_id' => $linkedDebt->id]);
+
+        Commitment::query()->create([
+            'user_id' => $user->id,
+            'name' => 'Préstamo de compromiso',
+            'type' => 'loan',
+            'amount' => '800.00',
+            'frequency' => 'monthly',
+            'next_due_date' => now()->addDays(20)->toDateString(),
+            'opening_balance' => '9000.00',
+            'current_balance' => '8200.00',
+            'is_active' => true,
+        ]);
+
+        $this->withToken($token)->getJson('/api/v1/commitments?type=loan')
+            ->assertOk()
+            ->assertJsonPath('summary.pending_debt', '66200.00')
+            ->assertJsonPath('summary.card_balance_total', '12500.00')
+            ->assertJsonPath('summary.loan_balance_total', '53700.00');
+
+        $this->withToken($token)->getJson('/api/v1/dashboard/debt-pay-period-history')
+            ->assertOk()
+            ->assertJsonPath('data.current_balance.card_debt', '12500.00')
+            ->assertJsonPath('data.current_balance.loan_debt', '53700.00')
+            ->assertJsonPath('data.current_balance.total_debt', '66200.00')
+            ->assertJsonPath('data.periods.7.card_debt', '12500.00')
+            ->assertJsonPath('data.periods.7.loan_debt', '53700.00')
+            ->assertJsonPath('data.periods.7.other_debt', '0.00')
+            ->assertJsonPath('data.periods.7.total_debt', '66200.00');
+    }
+
+    public function test_debt_pay_period_history_uses_user_frequency_and_reports_net_change(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-01 12:00:00'));
+
+        try {
+            $user = User::factory()->create();
+            $token = $user->createToken('test-token')->plainTextToken;
+            $preference = UserPreference::query()->create([
+                'user_id' => $user->id,
+                'currency' => 'DOP',
+                'timezone' => 'America/Santo_Domingo',
+                'reminders' => 3,
+                'week_starts' => 'Monday',
+                'appearance' => 'system',
+                'pay_frequency' => 'weekly',
+            ]);
+            $debt = Debt::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Préstamo personal',
+                'kind' => 'personal',
+                'outstanding_amount' => '850.00',
+                'minimum_payment' => '0.00',
+            ]);
+            $loanCommitment = Commitment::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Préstamo comprometido fuera del registro de deudas',
+                'type' => 'loan',
+                'amount' => '100.00',
+                'frequency' => 'monthly',
+                'next_due_date' => now()->toDateString(),
+                'opening_balance' => '5000.00',
+                'current_balance' => '5000.00',
+                'is_active' => true,
+            ]);
+            $loanCommitment->forceFill([
+                'created_at' => now()->subDays(29),
+                'updated_at' => now()->subDays(29),
+            ])->saveQuietly();
+
+            foreach ([
+                ['kind' => 'opening_balance', 'delta' => '1000.00', 'date' => now()->subDays(60)],
+                ['kind' => 'payment', 'delta' => '-200.00', 'date' => now()->subDays(9)],
+                ['kind' => 'increase', 'delta' => '100.00', 'date' => now()->subDays(5)],
+                ['kind' => 'payment', 'delta' => '-50.00', 'date' => now()->subDays(2)],
+            ] as $movement) {
+                DebtBalanceMovement::query()->create([
+                    'user_id' => $user->id,
+                    'debt_id' => $debt->id,
+                    'kind' => $movement['kind'],
+                    'delta' => $movement['delta'],
+                    'occurred_at' => $movement['date'],
+                ]);
+            }
+
+            $weekly = $this->withToken($token)->getJson('/api/v1/dashboard/debt-pay-period-history');
+            $weekly->assertOk()
+                ->assertJsonPath('data.pay_frequency', 'weekly')
+                ->assertJsonPath('data.interval_days', 7)
+                ->assertJsonPath('data.periods.6.change', '-200.00')
+                ->assertJsonPath('data.periods.6.direction', 'decrease')
+                ->assertJsonPath('data.periods.7.loan_debt', '5000.00')
+                ->assertJsonPath('data.periods.7.other_debt', '850.00')
+                ->assertJsonPath('data.periods.7.total_debt', '5850.00')
+                ->assertJsonPath('data.periods.7.change', '50.00')
+                ->assertJsonPath('data.periods.7.direction', 'increase');
+
+            $preference->update(['pay_frequency' => 'biweekly']);
+            $biweekly = $this->withToken($token)->getJson('/api/v1/dashboard/debt-pay-period-history');
+            $biweekly->assertOk()
+                ->assertJsonPath('data.pay_frequency', 'biweekly')
+                ->assertJsonPath('data.interval_days', 15)
+                ->assertJsonPath('data.periods.7.change', '-150.00')
+                ->assertJsonPath('data.periods.7.direction', 'decrease');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_card_unknown_limit_remains_null_during_create_and_update(): void
@@ -317,6 +468,89 @@ class FinancialFlowTest extends TestCase
 
         $paymentResponse->assertCreated();
         $this->assertEquals('1500.00', $paymentResponse->json('remaining_due'));
+    }
+
+    public function test_quincenal_loan_update_rebuilds_unpaid_occurrences_every_15_days(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-01 09:00:00'));
+
+        try {
+            $user = User::factory()->create();
+            $token = $user->createToken('test-token')->plainTextToken;
+            $commitment = Commitment::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Préstamo vehicular',
+                'type' => 'loan',
+                'amount' => '9500.00',
+                'frequency' => 'monthly',
+                'next_due_date' => '2026-12-31',
+                'is_active' => true,
+            ]);
+
+            CommitmentOccurrence::query()->create([
+                'user_id' => $user->id,
+                'commitment_id' => $commitment->id,
+                'amount_due' => '9500.00',
+                'due_date' => '2026-12-01',
+                'status' => 'paid',
+            ]);
+            foreach (['2026-12-31', '2027-01-30'] as $dueDate) {
+                CommitmentOccurrence::query()->create([
+                    'user_id' => $user->id,
+                    'commitment_id' => $commitment->id,
+                    'amount_due' => '9500.00',
+                    'due_date' => $dueDate,
+                    'status' => 'scheduled',
+                ]);
+            }
+
+            $this->withToken($token)->putJson("/api/v1/commitments/{$commitment->id}", [
+                'name' => 'Préstamo vehicular',
+                'type' => 'loan',
+                'amount' => '9500.00',
+                'frequency' => 'biweekly',
+                'next_due_date' => '2026-12-15',
+            ])->assertOk()
+                ->assertJsonPath('data.frequency', 'biweekly')
+                ->assertJsonPath('data.next_due_date', '2026-12-15');
+
+            $this->assertDatabaseHas('commitments', [
+                'id' => $commitment->id,
+                'frequency' => 'biweekly',
+            ]);
+            $this->assertDatabaseHas('commitment_occurrences', [
+                'commitment_id' => $commitment->id,
+                'due_date' => '2026-12-01',
+                'status' => 'paid',
+            ]);
+            $this->assertDatabaseMissing('commitment_occurrences', [
+                'commitment_id' => $commitment->id,
+                'due_date' => '2026-12-31',
+            ]);
+
+            $this->artisan('finance:generate-occurrences')->assertSuccessful();
+
+            $dates = CommitmentOccurrence::query()
+                ->where('commitment_id', $commitment->id)
+                ->orderBy('due_date')
+                ->pluck('due_date')
+                ->map(fn ($date) => $date->toDateString())
+                ->all();
+
+            $this->assertSame([
+                '2026-12-01',
+                '2026-12-15',
+                '2026-12-30',
+                '2027-01-14',
+                '2027-01-29',
+            ], $dates);
+
+            $this->withToken($token)->getJson('/api/v1/commitments')
+                ->assertOk()
+                ->assertJsonPath('commitments.0.frequency', 'biweekly');
+        } finally {
+            Carbon::setTestNow();
+        }
     }
 
     public function test_loan_commitment_requires_contract_details(): void

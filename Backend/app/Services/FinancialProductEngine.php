@@ -40,13 +40,6 @@ class FinancialProductEngine
             $rateSource = 'Tasa individual en contrato';
         }
 
-        // Resolve Overdraft Fee Rules
-        $feeSource = 'Contrato individual';
-        $resolvedFeeType = $entity->overdraft_fee_type ?? 'none';
-        $resolvedFeeAmount = (string) ($entity->overdraft_fee_amount ?? '0.00');
-        $resolvedFeePct = (string) ($entity->overdraft_fee_percentage ?? '0.00');
-        $resolvedTaxRate = (string) ($entity->overdraft_fee_tax_rate ?? '0.00');
-
         // Resolve Amortization & Other Charges
         $resolvedAmortType = $entity->amortization_type ?? 'french';
         $resolvedTermMonths = $entity->term_months ?? 12;
@@ -60,10 +53,6 @@ class FinancialProductEngine
         return [
             'annual_interest_rate' => $resolvedRate,
             'is_promotional' => $isPromoActive,
-            'overdraft_fee_type' => $resolvedFeeType,
-            'overdraft_fee_amount' => $resolvedFeeAmount,
-            'overdraft_fee_percentage' => $resolvedFeePct,
-            'overdraft_fee_tax_rate' => $resolvedTaxRate,
             'cash_advance_interest_rate' => $resolvedAdvanceRate,
             'moratorium_interest_rate' => $resolvedMoraRate,
             'membership_fee_amount' => $resolvedMembership,
@@ -74,7 +63,6 @@ class FinancialProductEngine
             'term_months' => $resolvedTermMonths,
             'explanation' => [
                 'rate_source' => $rateSource,
-                'fee_source' => $feeSource,
                 'rule_used' => sprintf('Jerarquía de resolución: %s (Tasa %s%%)', $rateSource, $resolvedRate),
                 'verified_official_source' => null,
             ],
@@ -280,57 +268,4 @@ class FinancialProductEngine
         ];
     }
 
-    /**
-     * Calculate late fee and tax based on contractual rules.
-     */
-    public function calculateLateFee(string $amountOverdue, int $daysOverdue, Debt|Commitment $entity): array
-    {
-        if ($daysOverdue <= 0 || bccomp($amountOverdue, '0.00', 2) <= 0) {
-            return [
-                'fee' => '0.00',
-                'tax' => '0.00',
-                'total_charge' => '0.00',
-                'classification' => 'contractual_calculable',
-            ];
-        }
-
-        $conditions = $this->resolveApplicableConditions($entity);
-        $latePct = $conditions['late_fee_percentage'];
-        $lateFixed = $conditions['late_fee_fixed'];
-        $taxRate = $conditions['overdraft_fee_tax_rate'];
-
-        // Percentage portion
-        $pctFee = '0.00';
-        if (bccomp($latePct, '0.00', 2) > 0) {
-            $pctDecimal = bcdiv($latePct, '100', 6);
-            $pctFee = bcmul($amountOverdue, $pctDecimal, 2);
-        }
-
-        $totalFeeBeforeTax = bcadd($lateFixed, $pctFee, 2);
-
-        // Tax portion (e.g. 18% ITBIS on bank fees)
-        $tax = '0.00';
-        if (bccomp($taxRate, '0.00', 2) > 0 && bccomp($totalFeeBeforeTax, '0.00', 2) > 0) {
-            $taxDecimal = bcdiv($taxRate, '100', 6);
-            $tax = bcmul($totalFeeBeforeTax, $taxDecimal, 2);
-        }
-
-        $totalCharge = bcadd($totalFeeBeforeTax, $tax, 2);
-
-        return [
-            'fee' => $totalFeeBeforeTax,
-            'tax' => $tax,
-            'total_charge' => $totalCharge,
-            'classification' => 'contractual_calculable',
-            'explanation' => sprintf(
-                'Mora calculada: %s fija + %s%% sobre mora (RD$ %s) + %s%% impuestos (RD$ %s) = RD$ %s',
-                $lateFixed,
-                $latePct,
-                $pctFee,
-                $taxRate,
-                $tax,
-                $totalCharge
-            ),
-        ];
-    }
 }

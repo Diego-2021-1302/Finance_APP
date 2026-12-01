@@ -64,6 +64,7 @@ Route::prefix('v1')->name('api.v1.')->middleware('auth:sanctum')->group(function
     Route::post('/insights/recommendations', [FinanceInsightsController::class, 'recommendations'])->middleware('throttle:ai-insights')->name('insights.recommendations');
     Route::get('/dashboard/summary', [DashboardController::class, 'summary'])->name('dashboard.summary');
     Route::get('/dashboard/debt-history', [DashboardController::class, 'debtHistory'])->name('dashboard.debt-history');
+    Route::get('/dashboard/debt-pay-period-history', [DashboardController::class, 'debtPayPeriodHistory'])->name('dashboard.debt-pay-period-history');
     Route::get('/incomes', [IncomeController::class, 'index'])->name('incomes.index');
     Route::post('/incomes', [IncomeController::class, 'store'])->name('incomes.store');
     Route::put('/incomes/{income}', [IncomeController::class, 'update'])->whereNumber('income')->name('incomes.update');
@@ -87,6 +88,7 @@ Route::post('/commitments/{commitment}/pause', [CommitmentController::class, 'pa
     Route::post('/accounts/{account}/deposit', [AccountController::class, 'deposit'])->whereNumber('account')->name('accounts.deposit');
     Route::post('/accounts/{account}/reconcile', [AccountController::class, 'reconcile'])->whereNumber('account')->name('accounts.reconcile');
 
+    Route::get('/expenses/category-summary', [ExpenseController::class, 'categorySummary'])->name('expenses.category-summary');
     Route::get('/expenses', [ExpenseController::class, 'index'])->name('expenses.index');
     Route::post('/expenses', [ExpenseController::class, 'store'])->name('expenses.store');
     Route::put('/expenses/{expense}', [ExpenseController::class, 'update'])->whereNumber('expense')->name('expenses.update');
@@ -101,7 +103,9 @@ Route::post('/commitments/{commitment}/pause', [CommitmentController::class, 'pa
     Route::patch('/debts/{debt}/minimum-payment', [DebtController::class, 'updateMinimumPayment'])->whereNumber('debt')->name('debts.minimum-payment.update');
     Route::get('/debts/history', [DebtController::class, 'history'])->name('debts.history');
     Route::get('/debts/{debt}/statements', [DebtController::class, 'statements'])->whereNumber('debt')->name('debts.statements');
+    Route::get('/debts/{debt}/movements', [DebtController::class, 'movements'])->whereNumber('debt')->name('debts.movements.index');
     Route::post('/debts/{debt}/increases', [DebtController::class, 'increase'])->whereNumber('debt')->name('debts.increases.store');
+    Route::post('/debts/{debt}/charges', [DebtController::class, 'storeCardCharge'])->whereNumber('debt')->name('debts.charges.store');
     Route::post('/debts/{debt}/payments', [DebtController::class, 'payment'])->whereNumber('debt')->name('debts.payments.store');
     Route::patch('/debts/{debt}/card-limits', [DebtController::class, 'updateCardLimits'])->whereNumber('debt')->name('debts.card-limits.update');
     Route::post('/debts/{debt}/authorize-card', [DebtController::class, 'authorizeCardPreview'])->whereNumber('debt')->name('debts.card-authorize.preview');
@@ -109,6 +113,7 @@ Route::post('/commitments/{commitment}/pause', [CommitmentController::class, 'pa
     Route::get('/calendar/summary', [CalendarController::class, 'summary'])->name('calendar.summary');
     Route::get('/financial-plan', [FinancialPlanController::class, 'index'])->name('financial-plan.index');
     Route::get('/interests/cut', [InterestCutController::class, 'index'])->name('interests.cut');
+    Route::get('/interests/cuts', [InterestCutController::class, 'history'])->name('interests.cuts');
     Route::get('/priorities', [PaymentPriorityController::class, 'index'])->name('priorities.index');
     Route::get('/reports/cash-flow', [ReportController::class, 'cashFlow'])->name('reports.cash-flow');
     Route::get('/reports/projection', [ReportController::class, 'projection'])->name('reports.projection');

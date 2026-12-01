@@ -11,7 +11,7 @@ class Debt extends Model
     protected $fillable = [
         'user_id', 'account_id', 'commitment_id', 'name', 'kind', 'outstanding_amount', 'minimum_payment', 'minimum_payment_confirmed', 'due_date', 'last_four', 'reference_number', 'institution', 'maturity_date',
         'statement_day', 'payment_grace_days', 'statement_balance', 'credit_limit',
-        'approved_credit_limit', 'authorized_overdraft_limit', 'limit_status', 'overdraft_fee_type', 'overdraft_fee_amount', 'overdraft_fee_percentage', 'overdraft_fee_tax_rate',
+        'approved_credit_limit', 'authorized_overdraft_limit', 'limit_status',
         'cash_advance_interest_rate', 'moratorium_interest_rate', 'membership_fee_amount', 'insurance_fee_amount',
         'closing_fee_percentage', 'late_fee_percentage', 'late_fee_fixed', 'amortization_type', 'term_months',
         'promo_interest_rate', 'promo_until_date',
@@ -30,9 +30,6 @@ class Debt extends Model
             'credit_limit' => 'decimal:2',
             'approved_credit_limit' => 'decimal:2',
             'authorized_overdraft_limit' => 'decimal:2',
-            'overdraft_fee_amount' => 'decimal:2',
-            'overdraft_fee_percentage' => 'decimal:2',
-            'overdraft_fee_tax_rate' => 'decimal:2',
             'cash_advance_interest_rate' => 'decimal:3',
             'moratorium_interest_rate' => 'decimal:3',
             'membership_fee_amount' => 'decimal:2',

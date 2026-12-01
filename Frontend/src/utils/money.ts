@@ -1,4 +1,5 @@
 export type CurrencyCode = 'DOP' | 'USD' | 'EUR' | 'CAD' | 'OTHER';
+export type FinancialAmountMeaning = 'available' | 'income' | 'debt' | 'expense' | 'obligation' | 'signed' | 'neutral';
 
 const decimalPattern = /^-?(?:0|[1-9]\d*)(?:\.\d{1,2})?$/;
 
@@ -58,4 +59,37 @@ export function formatMoney(value: string | number | null | undefined, currency:
 export function formatChartMoney(value: string | number | null | undefined): number {
   const minor = decimalToMinor(value);
   return minor === null ? 0 : Number(minorToDecimal(minor));
+}
+
+export function financialAmountClass(value: string | number | null | undefined, meaning: FinancialAmountMeaning): string {
+  if (meaning === 'neutral' || value === null || value === undefined || value === '') return '';
+
+  const amount = typeof value === 'number' ? value : parseFormattedAmount(value);
+  if (amount === null || amount === 0) return '';
+  if (meaning === 'debt' || meaning === 'expense' || meaning === 'obligation') return 'financial-negative';
+  return amount < 0 ? 'financial-negative' : 'financial-positive';
+}
+
+function parseFormattedAmount(value: string): number | null {
+  let normalized = value.trim().replace(/[−–]/g, '-').replace(/[^\d,.-]/g, '');
+  const lastComma = normalized.lastIndexOf(',');
+  const lastDot = normalized.lastIndexOf('.');
+
+  if (lastComma >= 0 && lastDot >= 0) {
+    const decimalSeparator = lastComma > lastDot ? ',' : '.';
+    const groupingSeparator = decimalSeparator === ',' ? /\./g : /,/g;
+    normalized = normalized.replace(groupingSeparator, '');
+    if (decimalSeparator === ',') normalized = normalized.replace(',', '.');
+  } else if (lastComma >= 0) {
+    const decimalDigits = normalized.length - lastComma - 1;
+    normalized = decimalDigits > 0 && decimalDigits <= 2
+      ? normalized.replace(',', '.')
+      : normalized.replace(/,/g, '');
+  } else if (normalized.indexOf('.') !== lastDot) {
+    const decimalPart = normalized.slice(lastDot + 1);
+    normalized = `${normalized.slice(0, lastDot).replace(/\./g, '')}.${decimalPart}`;
+  }
+
+  const amount = Number(normalized);
+  return Number.isFinite(amount) ? amount : null;
 }

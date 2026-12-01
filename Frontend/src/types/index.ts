@@ -49,6 +49,32 @@ export interface DebtHistoryPoint {
   source: 'month_end' | 'current_estimate';
 }
 
+export interface DebtPayPeriodHistory {
+  has_debts: boolean;
+  pay_frequency: PayFrequency;
+  frequency_label: string;
+  interval_days: number;
+  current_balance: {
+    date: string;
+    label: string;
+    card_debt: string;
+    loan_debt: string;
+    other_debt: string;
+    total_debt: string;
+  };
+  periods: Array<{
+    date: string;
+    label: string;
+    period_label: string;
+    card_debt: string;
+    loan_debt: string;
+    other_debt: string;
+    total_debt: string;
+    change: string;
+    direction: 'increase' | 'decrease' | 'unchanged';
+  }>;
+}
+
 export interface DashboardSummary {
   balances: {
     real: string;
@@ -209,6 +235,14 @@ export interface DebtStatementRecord {
   dueDate: string;
 }
 
+export interface DebtCardMovementRecord {
+  id: string;
+  type: string;
+  description: string | null;
+  amount: string;
+  occurredAt: string;
+}
+
 export interface DebtBalancePoint {
   month: string;
   balance: number;
@@ -252,6 +286,10 @@ export interface AccountRecord {
   outstandingAmount?: string | null;
   availableCreditCapacity?: string | null;
   lastFour?: string | null;
+  interestType?: string | null;
+  interestRate?: string | null;
+  interestFrequency?: string | null;
+  interestOptions?: string[];
 }
 
 export interface ExpenseRecord {
@@ -263,6 +301,13 @@ export interface ExpenseRecord {
   occurred_at: string;
   description: string;
   reference_number?: string | null;
+}
+
+export interface ExpenseCategorySummary {
+  from: string;
+  to: string;
+  total: string;
+  categories: Array<{ category: string; total: string; count: number }>;
 }
 
 export interface TransferRecord {
@@ -304,6 +349,7 @@ export interface InterestCutReport {
   };
   summary: {
     card_financing_interest: string;
+    card_other_charges: string;
     loan_interest: string;
     financing_interest: string;
     overdraft_cut_charge: string;
@@ -316,24 +362,42 @@ export interface InterestCutReport {
     kind: 'credit_card' | 'loan';
     kind_label: string;
     balance: string;
-    balance_source: 'current_balance' | 'current_balance_and_period_movements';
+    balance_source: 'current_balance' | 'current_balance_and_period_movements' | 'manual_card_charges';
     statement_balance: string | null;
     financed_balance: string;
     projected_financed_balance: string;
     daily_interest_if_unpaid: string;
     financing_starts_on: string | null;
-    financing_status: 'accruing' | 'grace_period' | 'paid' | 'statement_unavailable';
+    financing_status: 'accruing' | 'grace_period' | 'paid' | 'statement_unavailable' | 'manual_only';
     annual_rate: string;
     rate_source: string;
     daily_interest_rate: string;
     financing_interest: string;
     financing_interest_label: string;
     financing_interest_detail: string;
+    card_other_charges: string;
     overdraft_cut_charge: string;
-    overdraft_charge_status: 'posted' | 'estimated' | 'not_configured' | 'missing_limit' | 'not_applicable';
+    overdraft_charge_status: 'manual_recorded' | 'no_manual_charge' | 'not_applicable';
     overdraft_charge_detail: string;
     total: string;
     rate_missing: boolean;
+  }>;
+}
+
+export interface InterestCutHistory {
+  pay_frequency: PayFrequency;
+  frequency_label: string;
+  cuts: Array<{
+    id: string;
+    label: string;
+    starts_on: string;
+    ends_on: string;
+    calculated_through: string;
+    card_interest: string;
+    card_charges: string;
+    account_interest: string;
+    loan_interest: string;
+    total_interest: string;
   }>;
 }
 
@@ -414,6 +478,7 @@ export interface FinancialPlan {
     id?: string;
     occurrence_id: number | null;
     commitment_id: number | null;
+    debt_id: number | null;
     name: string;
     type: string;
     due_date: string;

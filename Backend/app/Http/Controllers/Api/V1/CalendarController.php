@@ -49,7 +49,7 @@ class CalendarController extends Controller
             $dueDate = Carbon::parse($commitment->next_due_date);
             $steps = 0;
             while ($dueDate < $from && $steps < 1200) {
-                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay);
+                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay, $commitment->type === 'loan');
                 if ($dueDate === null) break;
                 $steps++;
             }
@@ -58,7 +58,7 @@ class CalendarController extends Controller
                 if ($known === null) {
                     $commitments->push(['event' => $commitment->name, 'date' => $dueDate->toDateString(), 'amount' => $commitment->amount, 'type' => 'commitment', 'commitment_id' => $commitment->id]);
                 }
-                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay);
+                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay, $commitment->type === 'loan');
                 $steps++;
             }
         }

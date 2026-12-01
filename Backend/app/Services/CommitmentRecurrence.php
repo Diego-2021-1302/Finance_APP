@@ -6,14 +6,14 @@ use Illuminate\Support\Carbon;
 
 class CommitmentRecurrence
 {
-    public function nextDueDate(Carbon $currentDueDate, string $frequency, int $baseDay): ?Carbon
+    public function nextDueDate(Carbon $currentDueDate, string $frequency, int $baseDay, bool $isLoan = false): ?Carbon
     {
         if ($frequency === 'weekly') {
             return $currentDueDate->copy()->addWeek();
         }
 
         if ($frequency === 'biweekly') {
-            return $currentDueDate->copy()->addWeeks(2);
+            return $currentDueDate->copy()->addDays($isLoan ? 15 : 14);
         }
 
         $months = match ($frequency) {

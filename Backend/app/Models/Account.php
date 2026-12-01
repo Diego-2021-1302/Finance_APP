@@ -10,7 +10,8 @@ class Account extends Model
 {
     protected $fillable = [
         'user_id', 'commitment_id', 'debt_id', 'name', 'institution', 'type', 'currency', 'last_four', 'credit_limit', 'is_active',
-        'approved_credit_limit', 'authorized_overdraft_limit', 'limit_status', 'overdraft_fee_type', 'overdraft_fee_amount', 'overdraft_fee_percentage', 'overdraft_fee_tax_rate',
+        'interest_type', 'interest_rate', 'interest_frequency', 'interest_options',
+        'approved_credit_limit', 'authorized_overdraft_limit', 'limit_status',
         'cash_advance_interest_rate', 'moratorium_interest_rate', 'membership_fee_amount', 'insurance_fee_amount',
         'closing_fee_percentage', 'late_fee_percentage', 'late_fee_fixed', 'amortization_type', 'term_months',
         'promo_interest_rate', 'promo_until_date',
@@ -22,12 +23,11 @@ class Account extends Model
     protected function casts(): array {
         return [
             'is_active' => 'boolean',
+            'interest_rate' => 'decimal:3',
+            'interest_options' => 'array',
             'credit_limit' => 'decimal:2',
             'approved_credit_limit' => 'decimal:2',
             'authorized_overdraft_limit' => 'decimal:2',
-            'overdraft_fee_amount' => 'decimal:2',
-            'overdraft_fee_percentage' => 'decimal:2',
-            'overdraft_fee_tax_rate' => 'decimal:2',
             'cash_advance_interest_rate' => 'decimal:3',
             'moratorium_interest_rate' => 'decimal:3',
             'membership_fee_amount' => 'decimal:2',

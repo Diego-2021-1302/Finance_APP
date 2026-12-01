@@ -9,6 +9,7 @@ import {
   MoneyRegular,
   NavigationRegular,
   DismissRegular,
+  AddRegular,
 } from '@fluentui/react-icons';
 
 interface MobileNavItem {
@@ -19,6 +20,8 @@ interface MobileNavItem {
 
 interface MobileBottomNavProps {
   isMoreOpen: boolean;
+  isQuickAddOpen: boolean;
+  onToggleQuickAdd: () => void;
   onToggleMobileMenu: () => void;
   onCloseMobileMenu: () => void;
   onNavigate: (to: string) => void;
@@ -30,6 +33,8 @@ interface MobileBottomNavProps {
 
 export function MobileBottomNav({
   isMoreOpen,
+  isQuickAddOpen,
+  onToggleQuickAdd,
   onToggleMobileMenu,
   onCloseMobileMenu,
   onNavigate,
@@ -47,18 +52,8 @@ export function MobileBottomNav({
       icon: location.pathname === '/' ? <HomeFilled /> : <HomeRegular />,
     },
     {
-      to: '/income',
-      label: 'Ingresos',
-      icon: <MoneyRegular />,
-    },
-    {
-      to: '/expenses',
-      label: 'Gastos',
-      icon: <MoneyRegular />,
-    },
-    {
-      to: '/accounts',
-      label: 'Cuentas',
+      to: '/transactions',
+      label: 'Movimientos',
       icon: <MoneyRegular />,
     },
     {
@@ -75,7 +70,34 @@ export function MobileBottomNav({
   return (
     <>
       <nav className="mobile-bottom-nav" aria-label="Navegación principal móvil">
-        {navTabs.map((tab) => {
+        {navTabs.slice(0, 2).map((tab) => {
+          const active = isActive(tab.to);
+          return (
+            <button
+              key={tab.to}
+              type="button"
+              className={`mobile-nav-btn ${active ? 'active' : ''}`}
+              onClick={() => onNavigate(tab.to)}
+              aria-current={active ? 'page' : undefined}
+            >
+              <div className="mobile-nav-icon">{tab.icon}</div>
+              <span className="mobile-nav-label">{tab.label}</span>
+            </button>
+          );
+        })}
+
+        <button
+          type="button"
+          className={`mobile-nav-btn mobile-nav-add ${isQuickAddOpen ? 'active' : ''}`}
+          onClick={onToggleQuickAdd}
+          aria-label="Nuevo movimiento"
+          aria-expanded={isQuickAddOpen}
+        >
+          <div className="mobile-nav-icon"><AddRegular /></div>
+          <span className="mobile-nav-label">Nuevo</span>
+        </button>
+
+        {navTabs.slice(2).map((tab) => {
           const active = isActive(tab.to);
           return (
             <button

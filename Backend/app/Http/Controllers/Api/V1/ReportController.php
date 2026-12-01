@@ -163,7 +163,7 @@ class ReportController extends Controller
             $dueDate = Carbon::parse($commitment->next_due_date);
             $steps = 0;
             while ($dueDate < $from && $steps < 1200) {
-                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay);
+                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay, $commitment->type === 'loan');
                 if ($dueDate === null) break;
                 $steps++;
             }
@@ -175,7 +175,7 @@ class ReportController extends Controller
                     $amount = $occurrence?->amount_due ?? $commitment->amount;
                     $totals[$month] = bcadd($totals[$month] ?? '0.00', (string) $amount, 2);
                 }
-                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay);
+                $dueDate = $recurrence->nextDueDate($dueDate, $commitment->frequency, $baseDay, $commitment->type === 'loan');
                 $steps++;
             }
         }

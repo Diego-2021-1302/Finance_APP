@@ -24,7 +24,7 @@ class RecalculateCommitmentAmortization
 
     public function execute(Commitment $commitment): void
     {
-        if (!in_array($commitment->type, ['loan', 'credit_card'], true) || $commitment->opening_balance === null) {
+        if ($commitment->type !== 'loan' || $commitment->opening_balance === null) {
             return;
         }
 

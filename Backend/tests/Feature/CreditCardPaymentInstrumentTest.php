@@ -152,6 +152,75 @@ class CreditCardPaymentInstrumentTest extends TestCase
         $this->assertSame('2500.00', (string) $debt->fresh()->outstanding_amount);
     }
 
+    public function test_manual_card_charge_increases_card_balance_once_with_a_structured_reason(): void
+    {
+        $user = User::factory()->create();
+        $token = $user->createToken('test-token')->plainTextToken;
+        $this->withToken($token)->postJson('/api/v1/commitments', [
+            'name' => 'Visa Cargo Manual',
+            'type' => 'credit_card',
+            'reference_number' => '9876',
+            'institution' => 'Banco Popular',
+            'current_balance' => '2000.00',
+            'statement_day' => 15,
+            'payment_grace_days' => 21,
+            'approved_credit_limit' => '10000.00',
+        ])->assertCreated();
+
+        $commitment = Commitment::query()->where('user_id', $user->id)->where('name', 'Visa Cargo Manual')->firstOrFail();
+        $debt = Debt::query()->where('user_id', $user->id)->where('name', 'Visa Cargo Manual')->firstOrFail();
+        $payload = [
+            'charge_type' => 'financing_interest',
+            'amount' => '125.50',
+            'occurred_at' => now()->toDateString(),
+            'idempotency_key' => '11111111-2222-4333-8444-555555555555',
+        ];
+
+        $this->withToken($token)->postJson("/api/v1/debts/{$debt->id}/charges", $payload)
+            ->assertCreated()
+            ->assertJsonPath('data.outstanding', '2125.50')
+            ->assertJsonPath('data.charge_type', 'financing_interest');
+        $this->withToken($token)->postJson("/api/v1/debts/{$debt->id}/charges", $payload)
+            ->assertOk()
+            ->assertJsonPath('data.outstanding', '2125.50');
+
+        $this->assertSame('2125.50', (string) $debt->fresh()->outstanding_amount);
+        $this->assertSame('2125.50', (string) $commitment->fresh()->current_balance);
+        $this->assertDatabaseHas('debt_balance_movements', [
+            'debt_id' => $debt->id,
+            'charge_type' => 'financing_interest',
+            'delta' => '125.50',
+        ]);
+        $this->assertSame(1, DebtBalanceMovement::query()->where('debt_id', $debt->id)->whereNotNull('charge_type')->count());
+
+        DebtBalanceMovement::query()->create([
+            'user_id' => $user->id,
+            'debt_id' => $debt->id,
+            'kind' => 'increase',
+            'delta' => '35.00',
+            'description' => 'Consumo tarjeta: Cafetería',
+            'occurred_at' => now()->subDay(),
+            'idempotency_key' => '11111111-2222-4333-8444-555555555556',
+        ]);
+        DebtBalanceMovement::query()->create([
+            'user_id' => $user->id,
+            'debt_id' => $debt->id,
+            'kind' => 'payment',
+            'delta' => '-10.00',
+            'description' => 'Pago de tarjeta',
+            'occurred_at' => now()->subDays(2),
+            'idempotency_key' => '11111111-2222-4333-8444-555555555557',
+        ]);
+
+        $this->withToken($token)->getJson("/api/v1/debts/{$debt->id}/movements")
+            ->assertOk()
+            ->assertJsonCount(4, 'data')
+            ->assertJsonFragment(['type' => 'Interés de financiamiento', 'amount' => '125.50'])
+            ->assertJsonFragment(['type' => 'Consumo o gasto', 'description' => 'Consumo tarjeta: Cafetería'])
+            ->assertJsonFragment(['type' => 'Pago', 'description' => 'Pago de tarjeta'])
+            ->assertJsonFragment(['type' => 'Saldo inicial', 'amount' => '2000.00']);
+    }
+
     public function test_paying_credit_card_debt_from_bank_account_reduces_bank_cash_and_recovers_credit(): void
     {
         $user = User::factory()->create();
@@ -187,6 +256,7 @@ class CreditCardPaymentInstrumentTest extends TestCase
         ]);
 
         $cardCommitment = Commitment::where('user_id', $user->id)->where('name', 'Visa Platinum')->firstOrFail();
+        $cardCommitment->update(['interest_rate' => '40.000']);
         $cardOccurrence = CommitmentOccurrence::where('commitment_id', $cardCommitment->id)->firstOrFail();
         $cardDebt = Debt::where('user_id', $user->id)->where('name', 'Visa Platinum')->firstOrFail();
 
@@ -207,6 +277,7 @@ class CreditCardPaymentInstrumentTest extends TestCase
         // Verification B: Credit Card debt decreases from 22,000 to 17,000
         $cardDebt->refresh();
         $this->assertEquals('17000.00', (string) $cardDebt->outstanding_amount);
+        $this->assertSame('17000.00', (string) $cardCommitment->fresh()->current_balance);
     }
 
     public function test_loan_cannot_be_paid_from_credit_card_account(): void

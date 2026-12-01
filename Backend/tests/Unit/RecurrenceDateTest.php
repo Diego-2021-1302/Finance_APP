@@ -5,6 +5,7 @@ namespace Tests\Unit;
 use App\Models\Commitment;
 use App\Models\CommitmentOccurrence;
 use App\Models\User;
+use App\Services\CommitmentRecurrence;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Carbon;
 use Tests\TestCase;
@@ -12,6 +13,15 @@ use Tests\TestCase;
 class RecurrenceDateTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_biweekly_commitment_uses_14_days_and_loan_uses_15_days(): void
+    {
+        $recurrence = new CommitmentRecurrence();
+        $currentDate = Carbon::parse('2026-12-15');
+
+        $this->assertSame('2026-12-29', $recurrence->nextDueDate($currentDate, 'biweekly', 15)->toDateString());
+        $this->assertSame('2026-12-30', $recurrence->nextDueDate($currentDate, 'biweekly', 15, true)->toDateString());
+    }
 
     public function test_recurrence_preserves_original_base_day_across_short_months(): void
     {

@@ -1,8 +1,9 @@
 import type { ApiClient } from './types';
 import { createUuid } from './uuid';
+import { formatDate } from '../utils/date';
 import type {
-  AccountRecord, CalendarEvent, CashFlowReport, CommitmentRecord, DashboardSummary, DebtBalancePoint, DebtRecord, ExpenseRecord, FinanceInsights,
-  IncomeRecord, InterestCutReport, Preferences, TransactionRecord, TransferRecord, User,
+  AccountRecord, CalendarEvent, CashFlowReport, CommitmentRecord, DashboardSummary, DebtBalancePoint, DebtCardMovementRecord, DebtPayPeriodHistory, DebtRecord, ExpenseCategorySummary, ExpenseRecord, FinanceInsights,
+  IncomeRecord, InterestCutHistory, InterestCutReport, Preferences, TransactionRecord, TransferRecord, User,
   ImportedTransaction, PiggyBankData,
 } from '../types';
 
@@ -44,9 +45,6 @@ type CommitmentResponse = {
   next_due_date?: string;
   approved_credit_limit?: string | null;
   authorized_overdraft_limit?: string | null;
-  overdraft_fee_type?: string | null;
-  overdraft_fee_amount?: string | null;
-  overdraft_fee_percentage?: string | null;
   limit_status?: 'unknown' | 'confirmed' | 'pending_verification' | 'special_rules';
   special_rules_documented?: boolean;
   special_rules_source?: string | null;
@@ -268,16 +266,8 @@ function toMoney(value: string | number | null | undefined): string {
   })}`;
 }
 
-function displayDate(value: string | null | undefined, includeYear = true): string {
-  if (!value) return '—';
-  const dateOnly = value.slice(0, 10);
-  const [year, month, day] = dateOnly.split('-').map(Number);
-  if (!year || !month || !day) return value;
-  return new Date(year, month - 1, day).toLocaleDateString('es-DO', {
-    month: 'short',
-    day: 'numeric',
-    ...(includeYear ? { year: 'numeric' as const } : {}),
-  });
+function displayDate(value: string | null | undefined): string {
+  return formatDate(value);
 }
 
 function displayStatus(value: string | undefined): string {
@@ -446,6 +436,11 @@ export const liveClient: ApiClient = {
       .then((result) => result.data);
   },
 
+  getDebtPayPeriodHistory() {
+    return request<{ data: DebtPayPeriodHistory }>('/dashboard/debt-pay-period-history')
+      .then((result) => result.data);
+  },
+
   async getDebtBalanceHistory() {
     const result = await request<{ data: Array<{ month: string; balance: string }> }>('/debts/history');
     return result.data.map((item): DebtBalancePoint => ({
@@ -467,6 +462,10 @@ export const liveClient: ApiClient = {
 
   getInterestCut() {
     return request<Envelope<InterestCutReport>>('/interests/cut').then((result) => result.data);
+  },
+
+  getInterestCutHistory() {
+    return request<Envelope<InterestCutHistory>>('/interests/cuts').then((result) => result.data);
   },
 
   async listIncomes() {
@@ -539,13 +538,14 @@ export const liveClient: ApiClient = {
     const result = await request<{
       commitments: CommitmentResponse[];
       occurrences: CommitmentResponse[];
-      summary: { pending_period: string; overdue: string; paid_period: string; pending_debt: string; active_count: number };
+      summary: { pending_period: string; overdue: string; paid_period: string; pending_debt: string; card_balance_total: string; loan_balance_total: string; active_count: number };
       meta: { total: number; per_page: number; current_page: number; last_page: number };
     }>(`/commitments${suffix}`);
     const mapRecord = (item: CommitmentResponse): CommitmentRecord => ({
       id: String(item.id),
       name: item.name ?? 'Commitment',
       type: item.type ?? 'other',
+      frequency: item.frequency,
       referenceNumber: item.reference_number,
       institution: item.institution,
       currentBalance: item.current_balance == null ? null : toMoney(item.current_balance),
@@ -561,9 +561,6 @@ export const liveClient: ApiClient = {
       notes: item.notes,
       approvedCreditLimit: item.approved_credit_limit == null ? null : toMoney(item.approved_credit_limit),
       authorizedOverdraftLimit: item.authorized_overdraft_limit == null ? null : toMoney(item.authorized_overdraft_limit),
-      overdraftFeeType: item.overdraft_fee_type ?? null,
-      overdraftFeeAmount: item.overdraft_fee_amount ?? null,
-      overdraftFeePercentage: item.overdraft_fee_percentage ?? null,
       limitStatus: item.limit_status ?? 'unknown',
       specialRulesDocumented: item.special_rules_documented,
       specialRulesSource: item.special_rules_source,
@@ -624,9 +621,6 @@ export const liveClient: ApiClient = {
       notes: result.data.notes,
       approvedCreditLimit: result.data.approved_credit_limit == null ? null : toMoney(result.data.approved_credit_limit),
       authorizedOverdraftLimit: result.data.authorized_overdraft_limit == null ? null : toMoney(result.data.authorized_overdraft_limit),
-      overdraftFeeType: result.data.overdraft_fee_type ?? null,
-      overdraftFeeAmount: result.data.overdraft_fee_amount ?? null,
-      overdraftFeePercentage: result.data.overdraft_fee_percentage ?? null,
       limitStatus: result.data.limit_status ?? 'unknown',
       specialRulesDocumented: result.data.special_rules_documented,
       specialRulesSource: result.data.special_rules_source,
@@ -658,9 +652,6 @@ export const liveClient: ApiClient = {
       notes: result.data.notes,
       approvedCreditLimit: result.data.approved_credit_limit == null ? null : toMoney(result.data.approved_credit_limit),
       authorizedOverdraftLimit: result.data.authorized_overdraft_limit == null ? null : toMoney(result.data.authorized_overdraft_limit),
-      overdraftFeeType: result.data.overdraft_fee_type ?? null,
-      overdraftFeeAmount: result.data.overdraft_fee_amount ?? null,
-      overdraftFeePercentage: result.data.overdraft_fee_percentage ?? null,
       limitStatus: result.data.limit_status ?? 'unknown',
       specialRulesDocumented: result.data.special_rules_documented,
       specialRulesSource: result.data.special_rules_source,
@@ -717,7 +708,7 @@ export const liveClient: ApiClient = {
   },
 
   async listAccounts() {
-    const result = await request<{ data: Array<{ id: number; name: string; institution: string | null; type: string; currency: string; balance: string; debt_id: number | null; approved_credit_limit: string | null; authorized_overdraft_limit: string | null; outstanding_amount: string | null; available_credit_capacity: string | null; last_four: string | null }> }>('/accounts');
+    const result = await request<{ data: Array<{ id: number; name: string; institution: string | null; type: string; currency: string; balance: string; debt_id: number | null; approved_credit_limit: string | null; authorized_overdraft_limit: string | null; outstanding_amount: string | null; available_credit_capacity: string | null; last_four: string | null; interest_type: string | null; interest_rate: string | null; interest_frequency: string | null; interest_options: string[] }> }>('/accounts');
     return result.data.map((item): AccountRecord => ({
       ...item,
       id: String(item.id),
@@ -728,6 +719,10 @@ export const liveClient: ApiClient = {
       outstandingAmount: item.outstanding_amount == null ? null : toMoney(item.outstanding_amount),
       availableCreditCapacity: item.available_credit_capacity == null ? null : toMoney(item.available_credit_capacity),
       lastFour: item.last_four == null ? null : item.last_four,
+      interestType: item.interest_type,
+      interestRate: item.interest_rate == null ? null : item.interest_rate,
+      interestFrequency: item.interest_frequency,
+      interestOptions: item.interest_options ?? [],
     }));
   },
 
@@ -792,6 +787,12 @@ export const liveClient: ApiClient = {
       description: item.description,
       reference_number: item.reference_number,
     }));
+  },
+
+  async getExpenseCategorySummary(from: string, to: string) {
+    const params = new URLSearchParams({ from, to });
+    const result = await request<Envelope<ExpenseCategorySummary>>(`/expenses/category-summary?${params.toString()}`);
+    return result.data;
   },
 
   async createExpense(input) {
@@ -879,9 +880,7 @@ export const liveClient: ApiClient = {
       movement: item.movement,
       account: item.account ?? '—',
       amount: toMoney(item.amount),
-      recorded: new Date(item.recorded).toLocaleDateString('es-DO', {
-        month: 'short', day: 'numeric', year: 'numeric',
-      }),
+      recorded: formatDate(item.recorded),
     }));
   },
 
@@ -961,6 +960,23 @@ export const liveClient: ApiClient = {
     }));
   },
 
+  async listDebtMovements(debtId: string): Promise<DebtCardMovementRecord[]> {
+    const result = await request<{ data: Array<{
+      id: number;
+      type: string;
+      description: string | null;
+      amount: string;
+      occurred_at: string;
+    }> }>(`/debts/${encodeURIComponent(debtId)}/movements`);
+    return result.data.map((item) => ({
+      id: String(item.id),
+      type: item.type,
+      description: item.description,
+      amount: toMoney(item.amount),
+      occurredAt: displayDate(item.occurred_at),
+    }));
+  },
+
   async createDebt(input) {
     const result = await request<Envelope<{
       id: number; account: string; kind: string; outstanding: string; minimum: string | null; minimum_confirmed: boolean; due_date: string | null;
@@ -1022,6 +1038,14 @@ export const liveClient: ApiClient = {
     };
   },
 
+  async recordCardCharge(debtId, input) {
+    const result = await request<Envelope<{ outstanding: string }>>(`/debts/${encodeURIComponent(debtId)}/charges`, {
+      method: 'POST',
+      body: jsonBody(input),
+    });
+    return { outstanding: toMoney(result.data.outstanding) };
+  },
+
   async previewCreditCardAuthorization(debtId, amount) {
     const result = await request<{ data: {
       previous_balance: string;
@@ -1038,15 +1062,6 @@ export const liveClient: ApiClient = {
       total_fee: string;
       total_charge: string;
       fee_rule: { id: number | string; trigger: string; formula_type: string; source_url: string | null; verification_status: string } | null;
-      contractual_conditions: {
-        annual_interest_rate: string;
-        is_promotional: boolean;
-        effective_source: string;
-        fee_source: string;
-        verified_official_source: string | null;
-        rule_used: string;
-        operation_date: string;
-      };
     } }>(`/debts/${encodeURIComponent(debtId)}/authorize-card`, {
       method: 'POST',
       body: jsonBody({ amount }),
@@ -1069,7 +1084,7 @@ export const liveClient: ApiClient = {
     }> }>(`/calendar?${params.toString()}`);
     return result.events.map((item): CalendarEvent => ({
       event: item.event,
-      date: displayDate(item.date, false),
+      date: displayDate(item.date),
       amount: item.amount === null ? 'Por confirmar' : toMoney(item.amount),
       type: item.type === 'income' ? 'Ingreso' : item.type === 'commitment' ? 'Compromiso' : 'Deuda',
       commitmentId: item.commitment_id == null ? undefined : String(item.commitment_id),
