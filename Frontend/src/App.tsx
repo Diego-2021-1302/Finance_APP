@@ -20,9 +20,9 @@ const InterestCutPage = lazy(() => import('./pages/InterestCutPage').then((modul
 
 
 const brandRamp: BrandVariants = {
-  10: '#123d31', 20: '#17513f', 30: '#1b634b', 40: '#1d7456', 50: '#208461', 60: '#2b936d',
-  70: '#3da17b', 80: '#54af8a', 90: '#6cbd9b', 100: '#87c9ab', 110: '#9ed4b9',
-  120: '#b5dfc8', 130: '#cbe9d7', 140: '#ddf0e3', 150: '#edf7ef', 160: '#f7fbf7',
+  10: '#073b83', 20: '#08499f', 30: '#0754c5', 40: '#0c67e9', 50: '#1c78f0', 60: '#3187f4',
+  70: '#4896f6', 80: '#61a5f8', 90: '#7bb4f9', 100: '#95c2fa', 110: '#acd0fb',
+  120: '#c0dcfc', 130: '#d2e7fd', 140: '#e1effe', 150: '#edf6ff', 160: '#f7fbff',
 };
 
 export default function App() {

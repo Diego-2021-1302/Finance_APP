@@ -96,9 +96,7 @@ export function AppShell() {
           />
           <Link to="/" className="brand">
             <img src="/logo.png" alt="Ghost Finance" className="brand-logo-img" />
-            <div className="brand-text-block">
-              <span className="brand-name">GHOST FINANCE</span>
-            </div>
+            <div className="brand-text-block"><strong className="brand-name">GHOST</strong><span className="brand-subname">FINANCE</span></div>
           </Link>
           <Divider vertical className="desktop-only" style={{ height: '20px', margin: '0 12px', borderColor: 'var(--border)' }} />
           <h1 className="page-title desktop-only" style={{ margin: 0, fontSize: '14.5px', fontWeight: 700, color: 'var(--text)', letterSpacing: '-0.01em', whiteSpace: 'nowrap' }}>
@@ -136,6 +134,10 @@ export function AppShell() {
       {/* Workspace Body */}
       <div className="workspace">
         <aside className={`sidebar ${sidebarCollapsed ? 'collapsed' : ''}`}>
+          <Link to="/" className="sidebar-brand" aria-label="GHOST FINANCE, inicio">
+            <img src="/logo.png" alt="" className="brand-logo-img" />
+            <span className="sidebar-brand-copy"><strong>GHOST</strong><small>FINANCE</small></span>
+          </Link>
           <TabList vertical selectedValue={location.pathname} aria-label="Navegación principal">
             {navSections.map((section) => (
               <div key={section.title} className="nav-section-group">
@@ -145,7 +147,7 @@ export function AppShell() {
                     key={item.to}
                     value={item.to}
                     icon={item.icon}
-                    title={sidebarCollapsed ? item.label : undefined}
+                    title={item.label}
                     onClick={() => handleNavClick(item.to)}
                   >
                     <div className="nav-tab-label-container">
