@@ -88,7 +88,7 @@ export function InterestCutPage() {
                 <div className="interest-cut-pie">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={interestData} dataKey="amount" nameKey="name" innerRadius="58%" outerRadius="84%" paddingAngle={2} stroke="none">
+                      <Pie data={interestData} dataKey="amount" nameKey="name" innerRadius="58%" outerRadius="84%" paddingAngle={2} stroke="none" isAnimationActive={false}>
                         {interestData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
                       </Pie>
                       <Tooltip

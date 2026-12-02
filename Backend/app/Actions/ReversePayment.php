@@ -72,6 +72,37 @@ class ReversePayment
                     'outstanding_amount' => bcadd((string) $debt->outstanding_amount, $delta, 2),
                 ]);
             }
+            if ($commitment?->type === 'loan') {
+                $newBalance = bcadd((string) ($commitment->current_balance ?? $commitment->opening_balance ?? '0.00'), (string) $locked->amount, 2);
+                $commitment->update(['current_balance' => $newBalance]);
+
+                $debt = Debt::query()
+                    ->where('user_id', $user->id)
+                    ->where('kind', 'loan')
+                    ->where(fn ($query) => $query->where('commitment_id', $commitment->id)->orWhere('id', $commitment->debt_id ?? 0))
+                    ->lockForUpdate()
+                    ->first();
+                if ($debt) {
+                    $paymentMovement = DebtBalanceMovement::query()->where('payment_id', $locked->id)->first();
+                    $delta = $paymentMovement
+                        ? bcsub('0.00', (string) $paymentMovement->delta, 2)
+                        : (string) $locked->amount;
+                    $debt->update(['outstanding_amount' => $newBalance]);
+                    if ($paymentMovement) {
+                        DebtBalanceMovement::query()->create([
+                            'user_id' => $user->id,
+                            'debt_id' => $debt->id,
+                            'reversal_of_id' => $paymentMovement->id,
+                            'account_id' => $paymentMovement->account_id,
+                            'kind' => 'reversal',
+                            'delta' => $delta,
+                            'description' => 'Reverso de pago de préstamo',
+                            'occurred_at' => now(),
+                            'idempotency_key' => $input['idempotency_key'],
+                        ]);
+                    }
+                }
+            }
             if ($occurrence) {
                 $remainingPaid = (string) $occurrence->payments()->whereNull('reversed_at')->sum('amount');
                 $occurrence->update([
@@ -93,7 +124,7 @@ class ReversePayment
                             ->delete();
                     }
                 }
-                if ($commitment) $amortization->execute($commitment);
+                if ($commitment && $commitment->type !== 'loan') $amortization->execute($commitment);
             }
             return $locked->refresh();
         }, 3);

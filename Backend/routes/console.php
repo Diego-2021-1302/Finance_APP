@@ -33,3 +33,8 @@ Schedule::command('finance:process-card-cutoffs')
     ->timezone('America/Santo_Domingo')
     ->withoutOverlapping();
 
+Schedule::command('finance:accrue-loan-interest')
+    ->dailyAt('00:20')
+    ->timezone('America/Santo_Domingo')
+    ->withoutOverlapping();
+

@@ -35,8 +35,8 @@ export function ReportsPage() {
       <div className="chart-area"><ResponsiveContainer width="100%" height="100%"><AreaChart data={data.series} margin={{ top: 12, right: 12, left: 0, bottom: 0 }}>
         <defs><linearGradient id="actualFill" x1="0" y1="0" x2="0" y2="1"><stop offset="5%" stopColor="var(--chart-actual)" stopOpacity={0.22} /><stop offset="95%" stopColor="var(--chart-actual)" stopOpacity={0} /></linearGradient></defs>
         <CartesianGrid stroke="var(--border)" vertical={false} /><XAxis dataKey="month" axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)' }} /><YAxis axisLine={false} tickLine={false} tick={{ fill: 'var(--muted)' }} tickFormatter={(value: number) => formatMinorUnits(value)} /><Tooltip formatter={(value) => formatMinorUnits(Number(value))} contentStyle={{ background: 'var(--tooltip-background)', border: '1px solid var(--tooltip-border)', borderRadius: 8, color: 'var(--color-text-primary)' }} />
-        <Area type="monotone" dataKey="forecastMinor" name="Proyección" stroke="var(--chart-forecast)" fill="var(--chart-forecast)" fillOpacity={0.08} strokeWidth={2} />
-        <Area type="monotone" dataKey="actualMinor" name="Real" stroke="var(--chart-actual)" fill="url(#actualFill)" strokeWidth={3} />
+        <Area type="monotone" dataKey="forecastMinor" name="Proyección" stroke="var(--chart-forecast)" fill="var(--chart-forecast)" fillOpacity={0.08} strokeWidth={2} isAnimationActive={false} />
+        <Area type="monotone" dataKey="actualMinor" name="Real" stroke="var(--chart-actual)" fill="url(#actualFill)" strokeWidth={3} isAnimationActive={false} />
       </AreaChart></ResponsiveContainer></div>}
     </Card>
     <div className="section-title table-section-title"><div><Subtitle1>Flujo de caja por categoría</Subtitle1></div></div>

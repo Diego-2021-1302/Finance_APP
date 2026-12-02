@@ -30,6 +30,7 @@ class StoreDebtRequest extends FormRequest
             'loan_number' => ['required_if:kind,loan', 'nullable', 'string', 'max:80'],
             'institution' => ['nullable', 'string', 'max:160'],
             'installment_amount' => ['required_if:kind,loan', 'nullable', 'numeric', 'gt:0', 'decimal:0,2'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:100', 'decimal:0,3'],
             'next_payment_date' => ['required_if:kind,loan', 'nullable', 'date'],
             'recurrence' => ['required_if:kind,loan', 'nullable', 'in:biweekly,monthly'],
             'maturity_date' => ['required_if:kind,loan', 'nullable', 'date'],

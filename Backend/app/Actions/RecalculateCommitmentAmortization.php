@@ -27,44 +27,8 @@ class RecalculateCommitmentAmortization
         if ($commitment->type !== 'loan' || $commitment->opening_balance === null) {
             return;
         }
-
-        $lastPaidDate = CommitmentOccurrence::query()
-            ->where('commitment_id', $commitment->id)
-            ->whereHas('payments', fn ($query) => $query->whereNull('reversed_at'))
-            ->max('due_date');
-
-        if ($lastPaidDate === null) {
-            CommitmentOccurrence::query()
-                ->where('commitment_id', $commitment->id)
-                ->whereNotNull('interest_accrued')
-                ->update(['interest_accrued' => null]);
+        if ($commitment->current_balance === null) {
             $commitment->update(['current_balance' => $commitment->opening_balance]);
-            return;
         }
-
-        CommitmentOccurrence::query()
-            ->where('commitment_id', $commitment->id)
-            ->whereDate('due_date', '>', $lastPaidDate)
-            ->whereNotNull('interest_accrued')
-            ->update(['interest_accrued' => null]);
-
-        $balance = (string) $commitment->opening_balance;
-        $occurrences = CommitmentOccurrence::query()
-            ->where('commitment_id', $commitment->id)
-            ->whereDate('due_date', '<=', $lastPaidDate)
-            ->orderBy('due_date')
-            ->get();
-
-        foreach ($occurrences as $occurrence) {
-            $interest = $this->interestFor($balance, (string) $commitment->interest_rate, $commitment->frequency);
-            $occurrence->update(['interest_accrued' => $interest]);
-            $paid = (string) $occurrence->payments()->whereNull('reversed_at')->sum('amount');
-            $balanceBeforePayment = bcadd($balance, $interest, 2);
-            $balance = bccomp($paid, $balanceBeforePayment, 2) >= 0
-                ? '0.00'
-                : bcsub($balanceBeforePayment, $paid, 2);
-        }
-
-        $commitment->update(['current_balance' => $balance]);
     }
 }

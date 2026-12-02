@@ -80,7 +80,7 @@ export function AppShell() {
       <PWAInstallPrompt />
 
       {/* Top Header Navigation */}
-      <header className="topbar">
+      <header className="topbar" style={isDark ? undefined : { background: '#ffffff', borderBottom: '1px solid #d6e0ec' }}>
         <div className="brand-group">
           <ToolbarButton
             className="desktop-only"
@@ -106,6 +106,16 @@ export function AppShell() {
 
         {/* Topbar Right Group */}
         <div className="topbar-right-group" style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+          <button
+            className="mobile-profile-button desktop-hidden"
+            type="button"
+            aria-label="Abrir perfil y opciones"
+            aria-haspopup="dialog"
+            aria-expanded={mobileMenuOpen}
+            onClick={() => setMobileMenuOpen(true)}
+          >
+            <Avatar name={user?.name ?? 'Usuario'} image={preferences.data?.profilePhotoUrl ? { src: preferences.data.profilePhotoUrl } : undefined} size={32} color="brand" />
+          </button>
           <Button className="desktop-only" appearance="primary" icon={<AddRegular />} onClick={() => setQuickAddOpen(true)}>
             Nuevo movimiento
           </Button>
@@ -124,10 +134,11 @@ export function AppShell() {
       </header>
 
       {/* Mobile Subheader Bar */}
-      <div className="mobile-subheader-bar desktop-hidden">
-        <h1 className="page-title">{pageTitle}</h1>
-        <div className="period-pill" style={{ textTransform: 'capitalize' }}>
-          {currentDateFormatted}
+      <div className="mobile-subheader-bar desktop-hidden" style={isDark ? undefined : { background: '#f8fafc', borderBottom: '1px solid #d6e0ec', boxShadow: '0 5px 14px rgba(23, 48, 84, 0.05)' }}>
+        <h1 className="page-title" style={isDark ? undefined : { color: '#102039' }}>{pageTitle}</h1>
+        <div className="period-pill mobile-period-pill" style={isDark ? undefined : { background: '#eaf2ff', border: '1px solid #d6e0ec', color: '#526176' }}>
+          <CalendarRegular />
+          <span>{currentDateFormatted}</span>
         </div>
       </div>
 
@@ -191,7 +202,7 @@ export function AppShell() {
         onCloseMobileMenu={() => setMobileMenuOpen(false)}
         onNavigate={handleNavClick}
         onLogout={logout}
-        moreItems={allNavItems.filter((item) => !['/', '/payments', '/accounts', '/expenses', '/income'].includes(item.to))}
+        moreItems={allNavItems.filter((item) => !['/', '/payments'].includes(item.to))}
         userName={user?.name ?? 'Usuario'}
         userEmail={user?.email}
       />

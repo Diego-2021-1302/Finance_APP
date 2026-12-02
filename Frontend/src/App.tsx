@@ -41,7 +41,28 @@ export default function App() {
   }, []);
 
   const isDark = appearance === 'dark' || (appearance === 'system' && systemDark);
-  const theme = useMemo(() => isDark ? createDarkTheme(brandRamp) : createLightTheme(brandRamp), [isDark]);
+  const theme = useMemo(() => {
+    if (isDark) return createDarkTheme(brandRamp);
+
+    return {
+      ...createLightTheme(brandRamp),
+      colorNeutralForeground1: '#102039',
+      colorNeutralForeground1Static: '#102039',
+      colorNeutralForeground2: '#526176',
+      colorNeutralForeground3: '#65758a',
+      colorNeutralForeground4: '#77869a',
+      colorNeutralForegroundDisabled: '#98a4b4',
+      colorNeutralBackground1: '#ffffff',
+      colorNeutralBackground2: '#f7f9fc',
+      colorNeutralBackground3: '#edf2f8',
+      colorNeutralStroke1: '#d6e0ec',
+      colorNeutralStroke2: '#e4ebf4',
+      colorNeutralStrokeAccessible: '#75849a',
+      colorBrandForegroundLink: '#0754c5',
+      colorBrandForegroundLinkHover: '#08499f',
+      colorBrandForegroundLinkPressed: '#073b83',
+    };
+  }, [isDark]);
   const setAppearance = (next: 'light' | 'dark' | 'system') => {
     setAppearanceState(next);
     localStorage.setItem('ghost-finance-appearance', next);

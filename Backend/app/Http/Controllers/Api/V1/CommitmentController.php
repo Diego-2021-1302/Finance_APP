@@ -272,9 +272,18 @@ class CommitmentController extends Controller
         return response()->json(['data' => $this->serializeCommitment($commitment)], 201);
     }
 
-    public function index(Request $request, \App\Services\DebtBalanceSummary $balanceSummary): JsonResponse
+    public function index(
+        Request $request,
+        \App\Services\DebtBalanceSummary $balanceSummary,
+        \App\Services\LoanInterestAccrualService $loanInterestAccruals,
+    ): JsonResponse
     {
         $userId = $request->user()->id;
+        $through = now()->copy()->subDay();
+        Commitment::query()->where('user_id', $userId)->where('type', 'loan')->pluck('id')
+            ->each(fn ($id) => $loanInterestAccruals->accrueCommitmentThrough((int) $id, $through));
+        \App\Models\Debt::query()->where('user_id', $userId)->where('kind', 'loan')->whereNull('commitment_id')->pluck('id')
+            ->each(fn ($id) => $loanInterestAccruals->accrueDebtThrough((int) $id, $through));
         $status = $request->string('status')->toString() ?: 'active';
         $commitmentsQuery = Commitment::query()
             ->where('user_id', $userId)
@@ -371,6 +380,17 @@ class CommitmentController extends Controller
                     $minimum = $debt->minimum_payment_confirmed
                         ? (string) ($debt->minimum_payment ?? '0.00')
                         : '0.00';
+                    $openingBalance = (string) ($debt->opening_balance ?? $debt->outstanding_amount);
+                    $accruedInterest = bcadd((string) \App\Models\LoanInterestAccrual::query()
+                        ->where('loanable_type', \App\Models\Debt::class)
+                        ->where('loanable_id', $debt->id)
+                        ->sum('capitalized_amount'), '0.00', 2);
+                    $paymentsApplied = $this->netDebtPayments($debt->id);
+                    $balanceAdjustment = bcsub(
+                        (string) $debt->outstanding_amount,
+                        bcsub(bcadd($openingBalance, $accruedInterest, 2), $paymentsApplied, 2),
+                        2,
+                    );
                     return (object) [
                         'id' => 'debt-' . $debt->id,
                         'commitment_id' => null,
@@ -379,6 +399,11 @@ class CommitmentController extends Controller
                         'type' => $debt->kind === 'credit_card' ? 'credit_card' : ($debt->kind === 'loan' ? 'loan' : 'other'),
                         'institution' => $debt->institution,
                         'reference_number' => $debt->reference_number,
+                        'current_balance' => $debt->outstanding_amount,
+                        'opening_balance' => $debt->opening_balance ?? $debt->outstanding_amount,
+                        'accrued_interest_total' => $accruedInterest,
+                        'payments_applied_total' => $paymentsApplied,
+                        'balance_adjustment' => $balanceAdjustment,
                         'amount' => $debt->kind === 'loan' ? $minimum : (string) ($debt->statement_balance ?? $debt->outstanding_amount),
                         'due_date' => $debt->due_date?->toDateString(),
                         'next_due_date' => $debt->due_date?->toDateString(),
@@ -647,6 +672,10 @@ class CommitmentController extends Controller
                 || ($validated['type'] === 'loan' && $validated['frequency'] === 'biweekly');
 
             DB::transaction(function () use ($record, $validated, $scheduleChanged) {
+                if ($validated['type'] === 'loan') {
+                    $validated['last_interest_accrued_on'] = now()->toDateString();
+                    $validated['maturity_date'] = $validated['maturity_date'] ?? $record->maturity_date?->toDateString();
+                }
                 $record->update($validated);
 
                 if ($scheduleChanged) {
@@ -771,6 +800,23 @@ class CommitmentController extends Controller
 
     private function serializeCommitment(Commitment $item): array
     {
+        $openingBalance = (string) ($item->opening_balance ?? $item->current_balance ?? '0.00');
+        $currentBalance = (string) ($item->current_balance ?? $openingBalance);
+        $accruedInterest = $item->type === 'loan'
+            ? bcadd((string) \App\Models\LoanInterestAccrual::query()
+                ->where('loanable_type', Commitment::class)
+                ->where('loanable_id', $item->id)
+                ->sum('capitalized_amount'), '0.00', 2)
+            : null;
+        $paymentsApplied = $item->type === 'loan'
+            ? bcadd((string) \App\Models\Payment::query()
+                ->whereNull('reversed_at')
+                ->whereHas('occurrence', fn ($query) => $query->where('commitment_id', $item->id))
+                ->sum('amount'), '0.00', 2)
+            : null;
+        $balanceAdjustment = $item->type === 'loan'
+            ? bcsub($currentBalance, bcsub(bcadd($openingBalance, $accruedInterest, 2), $paymentsApplied, 2), 2)
+            : null;
         $data = [
             'id' => $item->id,
             'name' => $item->name,
@@ -781,6 +827,10 @@ class CommitmentController extends Controller
             'reference_number' => $item->reference_number,
             'institution' => $item->institution,
             'current_balance' => $item->current_balance,
+            'opening_balance' => $openingBalance,
+            'accrued_interest_total' => $accruedInterest,
+            'payments_applied_total' => $paymentsApplied,
+            'balance_adjustment' => $balanceAdjustment,
             'interest_rate' => $item->type === 'credit_card' ? null : $item->interest_rate,
             'statement_day' => $item->statement_day,
             'payment_grace_days' => $item->payment_grace_days,
@@ -822,7 +872,13 @@ class CommitmentController extends Controller
             $principal = (string) $item->current_balance;
             $rate = (string) ($conditions['annual_interest_rate'] ?? $item->interest_rate);
             $termMonths = (int) ($item->term_months ?? $conditions['term_months'] ?? 12);
-            $amortization = $engine->calculateFrenchAmortization($principal, $rate, $termMonths);
+            $amortization = $engine->calculateFixedInstallmentSchedule(
+                $principal,
+                $rate,
+                $item->frequency,
+                (string) $item->amount,
+                min(max($termMonths, 1), 12),
+            );
             $data['contract_conditions'] = [
                 'annual_interest_rate' => $conditions['annual_interest_rate'],
                 'amortization_type' => $conditions['amortization_type'],
@@ -839,6 +895,16 @@ class CommitmentController extends Controller
         }
 
         return $data;
+    }
+
+    private function netDebtPayments(int $debtId): string
+    {
+        $net = (string) \App\Models\DebtBalanceMovement::query()
+            ->where('debt_id', $debtId)
+            ->whereIn('kind', ['payment', 'reversal'])
+            ->sum('delta');
+
+        return bccomp($net, '0.00', 2) < 0 ? bcsub('0.00', $net, 2) : '0.00';
     }
 
     public function payment(

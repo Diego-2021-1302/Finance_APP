@@ -1,6 +1,6 @@
 import { createContext, useContext, useEffect, useMemo, useState, type ReactNode } from 'react';
 import { api } from '../api';
-import { ApiRequestError } from '../api/client';
+import { ApiRequestError, SESSION_EXPIRED_EVENT } from '../api/client';
 import type { User } from '../types';
 
 interface AuthValue {
@@ -20,6 +20,19 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [ready, setReady] = useState(false);
   const [sessionRestoreFailed, setSessionRestoreFailed] = useState(false);
   const [restoreAttempt, setRestoreAttempt] = useState(0);
+
+  useEffect(() => {
+    const handleSessionExpired = () => {
+      setUser(null);
+      setSessionRestoreFailed(false);
+      setReady(true);
+    };
+
+    globalThis.addEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    return () => {
+      globalThis.removeEventListener(SESSION_EXPIRED_EVENT, handleSessionExpired);
+    };
+  }, []);
 
   useEffect(() => {
     let active = true;

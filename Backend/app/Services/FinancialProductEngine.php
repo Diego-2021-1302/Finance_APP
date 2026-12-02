@@ -166,6 +166,51 @@ class FinancialProductEngine
         ];
     }
 
+    public function calculateFixedInstallmentSchedule(
+        string $balance,
+        string $annualRate,
+        string $frequency,
+        string $fixedInstallment,
+        int $maxPeriods = 12,
+    ): array {
+        $installment = $this->roundMoney($fixedInstallment);
+        $daysPerPeriod = match ($frequency) {
+            'weekly' => 7,
+            'biweekly' => 15,
+            'quarterly' => 91,
+            'yearly' => 365,
+            default => 30,
+        };
+        $dailyRate = bcdiv($annualRate, '36500', 12);
+        $remaining = $balance;
+        $schedule = [];
+
+        for ($period = 1; $period <= min(max($maxPeriods, 0), 120); $period++) {
+            if (bccomp($remaining, '0.00', 2) <= 0) break;
+            $interest = $this->roundMoney(bcmul(bcmul($remaining, $dailyRate, 16), (string) $daysPerPeriod, 16));
+            $due = bcadd($remaining, $interest, 2);
+            $payment = bccomp($installment, $due, 2) > 0 ? $due : $installment;
+            $principal = bcsub($payment, $interest, 2);
+            $remaining = bcsub($due, $payment, 2);
+            if (bccomp($remaining, '0.00', 2) < 0) $remaining = '0.00';
+
+            $schedule[] = [
+                'month' => $period,
+                'installment' => $payment,
+                'principal_portion' => $principal,
+                'interest_portion' => $interest,
+                'remaining_balance' => $remaining,
+                'classification' => 'fixed_installment_daily_interest',
+            ];
+        }
+
+        return [
+            'installment' => $installment,
+            'schedule' => $schedule,
+            'classification' => 'fixed_installment_daily_interest',
+        ];
+    }
+
     private function decimalPower(string $base, int $exponent, int $scale): string
     {
         $result = '1.' . str_repeat('0', $scale);

@@ -10,9 +10,12 @@ use App\Models\User;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\ValidationException;
+use App\Services\LoanInterestAccrualService;
 
 class RecordDebtPayment
 {
+    public function __construct(private readonly LoanInterestAccrualService $loanInterestAccruals) {}
+
     public function execute(User $user, Debt $debt, array $input): array
     {
         return DB::transaction(function () use ($user, $debt, $input) {
@@ -38,6 +41,10 @@ class RecordDebtPayment
             }
 
             $record = Debt::query()->where('user_id', $user->id)->whereKey($debt->id)->lockForUpdate()->firstOrFail();
+            if ($record->kind === 'loan') {
+                $this->loanInterestAccruals->accrueDebtThrough($record->id, now()->copy()->subDay());
+                $record->refresh();
+            }
             $account = Account::query()->where('user_id', $user->id)->where('is_active', true)->whereKey($input['account_id'])->lockForUpdate()->firstOrFail();
 
             $paidAt = Carbon::parse($input['paid_at']);

@@ -9,11 +9,10 @@ const queryClient = new QueryClient({
   defaultOptions: {
     queries: {
       retry: 1,
-      staleTime: 0, // Immediately mark data stale so page switches & mutations re-fetch fresh data
-      gcTime: 1000 * 60 * 10, // Keep in memory 10 mins
-      refetchOnWindowFocus: true, // Re-fetch on tab focus
+      staleTime: 30 * 1000,
+      gcTime: 5 * 60 * 1000,
+      refetchOnWindowFocus: false,
       refetchOnReconnect: true,
-      refetchOnMount: 'always', // Always re-fetch when navigating to a view
     },
   },
 });

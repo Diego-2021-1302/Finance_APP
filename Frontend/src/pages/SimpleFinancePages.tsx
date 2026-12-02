@@ -227,7 +227,7 @@ export function SimpleDashboardPage() {
                 <XAxis dataKey="label" tick={{ fill: 'var(--text)', fontSize: 12 }} />
                 <YAxis tickFormatter={(value) => `RD$ ${Number(value).toLocaleString('es-DO')}`} tick={{ fill: 'var(--text)', fontSize: 11 }} />
                 <Tooltip formatter={(value) => [formatMoney(Number(value)), 'Deuda total']} labelFormatter={(label, payload) => payload?.[0]?.payload?.source === 'current_estimate' ? `${label} · Actual estimado` : `${label} · Cierre`} />
-                <Bar dataKey="total" name="Deuda total" fill="var(--color-danger)" radius={[4, 4, 0, 0]}>
+                <Bar dataKey="total" name="Deuda total" fill="var(--color-danger)" radius={[4, 4, 0, 0]} isAnimationActive={false}>
                   <LabelList
                     dataKey="total"
                     position="top"
@@ -466,7 +466,7 @@ export function SimpleDebtsPage() {
   const liquidAccounts = accounts.data.filter((account) => account.type !== 'credit_card');
 
   return <>
-    <div className="page-intro"><p>Registra lo que debes y abona sin cálculos de intereses.</p><Button appearance="primary" onClick={() => setShowCreate((value) => !value)}>{showCreate ? 'Cancelar' : 'Agregar deuda'}</Button></div>
+    <div className="page-intro"><p>Consulta tus saldos pendientes, tasas y cuotas fijas.</p><Button appearance="primary" onClick={() => setShowCreate((value) => !value)}>{showCreate ? 'Cancelar' : 'Agregar deuda'}</Button></div>
     {error && <MessageBar intent="error"><MessageBarBody>{error}</MessageBarBody></MessageBar>}
     {showCreate && <Card key={`create-debt-${debtType}`} className="inline-form"><Subtitle1>Nueva deuda</Subtitle1><form className="finance-form" onSubmit={(event) => {
       event.preventDefault(); setError(''); const data = new FormData(event.currentTarget);
@@ -504,6 +504,7 @@ export function SimpleDebtsPage() {
           institution: String(data.get('institution') || '') || null,
           outstanding_amount: String(data.get('outstanding_amount')),
           installment_amount: String(data.get('installment_amount')),
+          interest_rate: String(data.get('interest_rate') || '') || null,
           next_payment_date: String(data.get('next_payment_date')),
           recurrence: String(data.get('recurrence')) as 'biweekly' | 'monthly',
           maturity_date: String(data.get('maturity_date')),
@@ -538,6 +539,7 @@ export function SimpleDebtsPage() {
         <Field label="Banco" required><Input name="institution" required maxLength={160} placeholder="ej. Banco Popular" /></Field>
         <Field label="Balance a la fecha (DOP)" required><Input name="outstanding_amount" type="number" min="0.01" step="0.01" required /></Field>
         <Field label="Monto fijo de la cuota (DOP)" required><Input name="installment_amount" type="number" min="0.01" step="0.01" required /></Field>
+        <Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" placeholder="ej. 12.000" /></Field>
         <Field label="Fecha final del préstamo" required><Input name="maturity_date" type="date" defaultValue="" required /></Field>
         <Field label="Fecha del próximo pago" required><Input name="next_payment_date" type="date" defaultValue={today.match(/^\d{4}-\d{2}-\d{2}$/)?.[0] || ''} required /></Field>
         <Field label="Recurrencia" required><select name="recurrence" defaultValue="monthly"><option value="monthly">Mensual</option><option value="biweekly">Quincenal</option></select></Field>
@@ -577,6 +579,7 @@ export function SimpleDebtsPage() {
           institution: String(data.get('institution') || editingDebt.institution || '') || null,
           outstanding_amount: String(data.get('outstanding_amount') || '0'),
           installment_amount: String(data.get('installment_amount') || editingDebt.minimum?.replace(/[^0-9.]/g, '') || '0'),
+          interest_rate: String(data.get('interest_rate') || '') || null,
           next_payment_date: String(data.get('next_payment_date') || ''),
           recurrence: String(data.get('recurrence') || editingDebt.amortizationType || 'monthly') as 'biweekly' | 'monthly',
           maturity_date: String(data.get('maturity_date') || editingDebt.maturityDate || ''),
@@ -609,6 +612,7 @@ export function SimpleDebtsPage() {
         <Field label="Banco" required><Input name="institution" defaultValue={editingDebt.institution || ''} required /></Field>
         <Field label="Balance a la fecha (DOP)" required><Input name="outstanding_amount" type="number" min="0" step="0.01" defaultValue={editingDebt.outstanding.replace(/[^0-9.]/g, '')} required /></Field>
         <Field label="Monto fijo de la cuota (DOP)" required><Input name="installment_amount" type="number" min="0.01" step="0.01" defaultValue={editingDebt.minimum?.replace(/[^0-9.]/g, '') || '0'} required /></Field>
+        <Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" defaultValue={editingDebt.interestRate ?? ''} /></Field>
         <Field label="Fecha final del préstamo" required><Input name="maturity_date" type="date" defaultValue={editingDebt.maturityDate?.match(/^\d{4}-\d{2}-\d{2}/)?.[0] || ''} required /></Field>
         <Field label="Fecha del próximo pago" required><Input name="next_payment_date" type="date" defaultValue={(editingDebt.effectiveDueDate || editingDebt.dueDate || '').match(/^\d{4}-\d{2}-\d{2}/)?.[0] || ''} required /></Field>
         <Field label="Recurrencia" required><select name="recurrence" defaultValue={editingDebt.amortizationType || 'monthly'}><option value="monthly">Mensual</option><option value="biweekly">Quincenal</option></select></Field>
@@ -639,6 +643,7 @@ export function SimpleDebtsPage() {
                 {debt.referenceNumber && <Caption1>Número: {debt.referenceNumber}</Caption1>}
                 {debt.institution && <Caption1>Banco: {debt.institution}</Caption1>}
                 <Caption1>Cuota fija: <span className="financial-negative">{debt.minimum || 'RD$ 0.00'}</span></Caption1>
+                <Caption1>Tasa anual: {debt.interestRate ? `${debt.interestRate}%` : 'No registrada'}</Caption1>
                 {debt.maturityDate && <Caption1>Finaliza: {debt.maturityDate}</Caption1>}
                 {debt.remainingInstallments !== null && debt.remainingInstallments !== undefined && <Caption1>Cuotas pendientes: {debt.remainingInstallments}</Caption1>}
                 {debt.dueDate !== '—' && <Caption1>Próximo pago: {debt.dueDate}</Caption1>}

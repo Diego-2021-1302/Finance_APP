@@ -31,6 +31,10 @@ type CommitmentResponse = {
   reference_number?: string | null;
   institution?: string | null;
   current_balance?: string | null;
+  opening_balance?: string | null;
+  accrued_interest_total?: string | null;
+  payments_applied_total?: string | null;
+  balance_adjustment?: string | null;
   statement_balance?: string | null;
   card_payment_mode?: 'minimum' | 'statement';
   minimum_payment?: string | null;
@@ -102,6 +106,8 @@ const tunnelUrlStorageKey = 'finance-app.active-tunnel-url';
 const accessTokenStorageKey = 'finance-app.access-token';
 const deviceIdStorageKey = 'finance-app.device-id';
 const tunnelPollIntervalMs = 5000;
+export const SESSION_EXPIRED_EVENT = 'finance-app:session-expired';
+
 let accessToken: string | null = globalThis.localStorage.getItem(accessTokenStorageKey);
 let currentUserRequest: Promise<User> | null = null;
 let tunnelResolutionPromise: Promise<string | null> | null = null;
@@ -112,6 +118,12 @@ export class ApiRequestError extends Error {
     super(message);
     this.name = 'ApiRequestError';
   }
+}
+
+function clearExpiredSession(): void {
+  accessToken = null;
+  globalThis.localStorage.removeItem(accessTokenStorageKey);
+  globalThis.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
 }
 
 function getApiBaseUrl(): string {
@@ -308,6 +320,10 @@ async function request<T>(path: string, init: RequestInit = {}, isRetry = false)
     const payload: unknown = await response.json().catch(() => null);
 
     if (!response.ok) {
+      if (response.status === 401) {
+        clearExpiredSession();
+      }
+
       if ((response.status === 404 || response.status === 405 || response.status === 502 || response.status === 503 || response.status === 504 || response.status === 530) && !isRetry) {
         globalThis.localStorage.removeItem(tunnelUrlStorageKey);
         const newApiBase = await fetchActiveTunnelFromGateway();
@@ -549,6 +565,10 @@ export const liveClient: ApiClient = {
       referenceNumber: item.reference_number,
       institution: item.institution,
       currentBalance: item.current_balance == null ? null : toMoney(item.current_balance),
+      openingBalance: item.opening_balance == null ? null : toMoney(item.opening_balance),
+      accruedInterestTotal: item.accrued_interest_total == null ? null : toMoney(item.accrued_interest_total),
+      paymentsAppliedTotal: item.payments_applied_total == null ? null : toMoney(item.payments_applied_total),
+      balanceAdjustment: item.balance_adjustment == null ? null : toMoney(item.balance_adjustment),
       statementBalance: item.statement_balance == null ? null : toMoney(item.statement_balance),
       cardPaymentMode: item.card_payment_mode ?? 'statement',
       minimumPayment: item.minimum_payment == null ? null : toMoney(item.minimum_payment),
@@ -890,6 +910,7 @@ export const liveClient: ApiClient = {
       account: string;
       kind: string;
       outstanding: string;
+      interest_rate: string | null;
       minimum: string | null;
       minimum_confirmed: boolean;
       due_date: string | null;
@@ -920,6 +941,7 @@ export const liveClient: ApiClient = {
       account: item.account,
       kind: item.kind,
       outstanding: toMoney(item.outstanding),
+      interestRate: item.interest_rate,
       minimum: item.minimum === null ? null : toMoney(item.minimum),
       minimumConfirmed: item.minimum_confirmed,
       lastFour: item.last_four,
@@ -979,13 +1001,14 @@ export const liveClient: ApiClient = {
 
   async createDebt(input) {
     const result = await request<Envelope<{
-      id: number; account: string; kind: string; outstanding: string; minimum: string | null; minimum_confirmed: boolean; due_date: string | null;
+      id: number; account: string; kind: string; outstanding: string; interest_rate: string | null; minimum: string | null; minimum_confirmed: boolean; due_date: string | null;
     }>>('/debts', { method: 'POST', body: jsonBody(input) });
     return {
       id: String(result.data.id),
       account: result.data.account,
       kind: result.data.kind,
       outstanding: toMoney(result.data.outstanding),
+      interestRate: result.data.interest_rate,
       minimum: result.data.minimum === null ? null : toMoney(result.data.minimum),
       dueDate: displayDate(result.data.due_date),
     };
@@ -993,13 +1016,14 @@ export const liveClient: ApiClient = {
 
   async updateDebt(debtId, input) {
     const result = await request<Envelope<{
-      id: number; account: string; kind: string; outstanding: string; minimum: string | null; due_date: string | null;
+      id: number; account: string; kind: string; outstanding: string; interest_rate: string | null; minimum: string | null; due_date: string | null;
     }>>(`/debts/${encodeURIComponent(debtId)}`, { method: 'PUT', body: jsonBody(input) });
     return {
       id: String(result.data.id),
       account: result.data.account,
       kind: result.data.kind,
       outstanding: toMoney(result.data.outstanding),
+      interestRate: result.data.interest_rate,
       minimum: result.data.minimum === null ? null : toMoney(result.data.minimum),
       dueDate: displayDate(result.data.due_date),
     };

@@ -13,6 +13,7 @@ use App\Models\User;
 use App\Services\CommitmentRecurrence;
 use App\Services\CreditCardAuthorizationEngine;
 use App\Services\DebtBalanceLedger;
+use App\Services\LoanInterestAccrualService;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Str;
@@ -24,6 +25,7 @@ class RecordCommitmentPayment
         private readonly CommitmentRecurrence $recurrence,
         private readonly CreditCardAuthorizationEngine $authorizationEngine,
         private readonly DebtBalanceLedger $balanceLedger,
+        private readonly LoanInterestAccrualService $loanInterestAccruals,
     ) {}
 
     public function execute(User $user, CommitmentOccurrence $occurrence, array $input, RecalculateCommitmentAmortization $amortization): array
@@ -41,6 +43,11 @@ class RecordCommitmentPayment
             $commitment = Commitment::query()->where('user_id', $user->id)->whereKey($occurrence->commitment_id)->lockForUpdate()->firstOrFail();
             $remaining = $this->remainingDue($occurrence);
             $isAmortized = $commitment->type === 'loan';
+
+            if ($isAmortized) {
+                $this->loanInterestAccruals->accrueCommitmentThrough($commitment->id, now()->copy()->subDay());
+                $commitment->refresh();
+            }
 
             if ($account->type === 'credit_card' && in_array($commitment->type, ['loan', 'credit_card'], true)) {
                 throw ValidationException::withMessages([
@@ -79,14 +86,7 @@ class RecordCommitmentPayment
                 throw ValidationException::withMessages(['amount' => 'El pago excede el monto restante a vencer.']);
             }
             if ($isAmortized) {
-                $periodInterest = $occurrence->interest_accrued
-                    ?? $amortization->interestFor((string) $commitment->current_balance, (string) $commitment->interest_rate, $commitment->frequency);
-                $periodPaid = (string) $occurrence->payments()->whereNull('reversed_at')->sum('amount');
-                $debtRemaining = bcsub(
-                    bcadd((string) $commitment->current_balance, $periodInterest, 2),
-                    $periodPaid,
-                    2,
-                );
+                $debtRemaining = (string) ($commitment->current_balance ?? $commitment->opening_balance ?? '0.00');
                 if (bccomp((string) $input['amount'], $debtRemaining, 2) === 1) {
                     throw ValidationException::withMessages(['amount' => 'El pago excede el saldo del préstamo o tarjeta incluyendo los intereses de este período.']);
                 }
@@ -112,6 +112,36 @@ class RecordCommitmentPayment
                 'occurred_at' => $paidAt,
                 'kind' => 'commitment_payment',
             ]);
+
+            if ($isAmortized) {
+                $newBalance = bcsub((string) ($commitment->current_balance ?? $commitment->opening_balance ?? '0.00'), (string) $input['amount'], 2);
+                if (bccomp($newBalance, '0.00', 2) < 0) $newBalance = '0.00';
+                $commitment->update(['current_balance' => $newBalance]);
+
+                $loanDebt = Debt::query()
+                    ->where('user_id', $user->id)
+                    ->where('kind', 'loan')
+                    ->where(fn ($query) => $query->where('commitment_id', $commitment->id)->orWhere('id', $commitment->debt_id ?? 0))
+                    ->lockForUpdate()
+                    ->first();
+                if ($loanDebt) {
+                    $delta = bcsub($newBalance, (string) $loanDebt->outstanding_amount, 2);
+                    $loanDebt->update(['outstanding_amount' => $newBalance]);
+                    if (bccomp($delta, '0.00', 2) !== 0) {
+                        DebtBalanceMovement::query()->create([
+                            'user_id' => $user->id,
+                            'debt_id' => $loanDebt->id,
+                            'payment_id' => $payment->id,
+                            'account_id' => $account->id,
+                            'kind' => bccomp($delta, '0.00', 2) < 0 ? 'payment' : 'adjustment',
+                            'delta' => $delta,
+                            'description' => 'Pago de préstamo',
+                            'occurred_at' => $paidAt,
+                            'idempotency_key' => Str::uuid()->toString(),
+                        ]);
+                    }
+                }
+            }
 
             // If payment instrument is a credit card (paying a utility/service commitment with card)
             if ($account->type === 'credit_card' && $commitment->type !== 'credit_card') {
@@ -196,7 +226,7 @@ class RecordCommitmentPayment
                 ? '0.00'
                 : bcsub($remaining, (string) $input['amount'], 2);
 
-            $amortization->execute($commitment);
+            if (!$isAmortized) $amortization->execute($commitment);
             $commitment->refresh();
             $isAmortized = $commitment->type === 'loan';
             $balancePaidOff = $isAmortized && bccomp((string) $commitment->current_balance, '0.00', 2) === 0;

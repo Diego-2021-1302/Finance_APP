@@ -56,25 +56,21 @@ export function DashboardPage() {
     queryKey: ['expense-category-summary', selectedExpenseCut?.from, selectedExpenseCut?.to],
     queryFn: () => api.getExpenseCategorySummary(selectedExpenseCut!.from, selectedExpenseCut!.to),
     enabled: settings.isSuccess && Boolean(selectedExpenseCut),
-    refetchOnMount: 'always',
   });
   const interestCutHistory = useQuery({
     queryKey: ['interest-cuts'],
     queryFn: api.getInterestCutHistory,
-    refetchOnMount: 'always',
   });
   const debtPayPeriodHistory = useQuery({
     queryKey: ['dashboard', 'debt-pay-period-history', settings.data?.payFrequency],
     queryFn: api.getDebtPayPeriodHistory,
     enabled: settings.isSuccess,
-    refetchOnMount: 'always',
   });
   const horizonDays = payPeriod.days;
   const plan = useQuery({
     queryKey: financialQueryKeys.financialPlan(horizonDays),
     queryFn: () => api.getFinancialPlan(horizonDays),
     enabled: settings.isSuccess,
-    refetchOnMount: 'always',
   });
   const accounts = useQuery({
     queryKey: ['accounts'],
@@ -119,6 +115,10 @@ export function DashboardPage() {
   const nextPayments = [...data.obligations].sort((first, second) => first.due_date.localeCompare(second.due_date));
   const pendingTotalMinor = sumDecimals(nextPayments.map((obligation) => obligation.amount_pending ?? obligation.amount_due));
   const pendingTotal = pendingTotalMinor === null ? null : minorToDecimal(pendingTotalMinor);
+  const pendingExpensesMinor = sumDecimals(nextPayments
+    .filter((obligation) => ['utility', 'rent', 'subscription', 'insurance', 'other'].includes(obligation.type))
+    .map((obligation) => obligation.amount_pending ?? obligation.amount_due));
+  const pendingExpenses = pendingExpensesMinor === null ? null : minorToDecimal(pendingExpensesMinor);
   const debtPayPeriods = (debtPayPeriodHistory.data?.periods ?? []).map((period) => ({
     ...period,
     label: formatDate(period.date),
@@ -181,16 +181,16 @@ export function DashboardPage() {
           <div className="money-primary-grid">
             <div><Caption1>Saldo real</Caption1><strong className={financialAmountClass(data.account_balance, 'available')}>{formatMoney(data.account_balance, 'DOP')}</strong></div>
             <div><Caption1>Restante previsto</Caption1><strong className={financialAmountClass(data.projection.ending_balance, 'signed')}>{formatMoney(data.projection.ending_balance, 'DOP')}</strong></div>
+            <div><Caption1>Gastos pendientes</Caption1><strong className={financialAmountClass(pendingExpenses, 'expense')}>{formatMoney(pendingExpenses, 'DOP')}</strong></div>
           </div>
       </Card>
 
       <Card className="content-card expense-overview-card">
-        <div className="expense-overview-heading">
-          <div><Subtitle1>Gastos por tipo</Subtitle1><Caption1>{selectedExpenseCut?.label ?? 'Corte actual'}</Caption1></div>
+        <div className="interest-cut-chart-toolbar expense-overview-heading">
+          <div className="expense-overview-title"><Subtitle1>Gastos por tipo</Subtitle1><Caption1>{selectedExpenseCut?.label ?? 'Corte actual'}</Caption1></div>
           <Field label="Corte" className="interest-cut-select-field"><select value={selectedExpenseCut?.id ?? ''} onChange={(event) => setSelectedExpenseCutId(event.target.value)}>
             {expenseCuts.map((cut) => <option key={cut.id} value={cut.id}>{cut.label}</option>)}
           </select></Field>
-          {expenseSummary.data && <div className="expense-overview-total"><Caption1>Total gastado</Caption1><strong className={financialAmountClass(expenseSummary.data.total, 'expense')}>{formatMoney(expenseSummary.data.total, 'DOP')}</strong></div>}
         </div>
         {expenseSummary.isPending ? <div className="expense-overview-empty"><Caption1>Cargando gastos…</Caption1></div>
           : expenseSummary.isError ? <div className="expense-overview-empty"><Caption1>No se pudo cargar el resumen de gastos.</Caption1><Button appearance="subtle" onClick={() => void expenseSummary.refetch()}>Reintentar</Button></div>
@@ -199,7 +199,7 @@ export function DashboardPage() {
                 <div className="expense-category-chart">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={expenseCategories} dataKey="amount" nameKey="category" innerRadius="58%" outerRadius="84%" paddingAngle={2} stroke="none">
+                      <Pie data={expenseCategories} dataKey="amount" nameKey="category" innerRadius="58%" outerRadius="84%" paddingAngle={2} stroke="none" isAnimationActive={false}>
                         {expenseCategories.map((category) => <Cell key={category.category} fill={category.color} />)}
                       </Pie>
                       <Tooltip
@@ -238,7 +238,7 @@ export function DashboardPage() {
                 <div className="interest-cut-pie">
                   <ResponsiveContainer width="100%" height="100%">
                     <PieChart>
-                      <Pie data={interestChartData} dataKey="amount" nameKey="name" innerRadius="58%" outerRadius="84%" paddingAngle={2} stroke="none">
+                      <Pie data={interestChartData} dataKey="amount" nameKey="name" innerRadius="58%" outerRadius="84%" paddingAngle={2} stroke="none" isAnimationActive={false}>
                         {interestChartData.map((entry) => <Cell key={entry.name} fill={entry.color} />)}
                       </Pie>
                       <Tooltip
@@ -302,10 +302,10 @@ export function DashboardPage() {
                     contentStyle={{ background: 'var(--tooltip-background)', border: '1px solid var(--tooltip-border)', borderRadius: 8, color: 'var(--color-text-primary)' }}
                   />
                   <ReferenceLine yAxisId="change" y={0} stroke="var(--text-muted)" />
-                  <Bar yAxisId="balance" dataKey="total" name="Deuda total al cierre" maxBarSize={28} radius={[4, 4, 0, 0]}>
+                  <Bar yAxisId="balance" dataKey="total" name="Deuda total al cierre" maxBarSize={28} radius={[4, 4, 0, 0]} isAnimationActive={false}>
                     {debtPayPeriods.map((period) => <Cell key={period.date} fill={period.changeAmount > 0 ? 'var(--chart-increase)' : period.changeAmount < 0 ? 'var(--chart-decrease)' : 'var(--chart-primary)'} />)}
                   </Bar>
-                  <Line yAxisId="change" type="monotone" dataKey="changeAmount" name="Variación del ciclo" stroke="var(--color-warning)" strokeWidth={2} dot={{ r: 3 }} />
+                  <Line yAxisId="change" type="monotone" dataKey="changeAmount" name="Variación del ciclo" stroke="var(--color-warning)" strokeWidth={2} dot={{ r: 3 }} isAnimationActive={false} />
                 </ComposedChart>
               </ResponsiveContainer>
             </div>}

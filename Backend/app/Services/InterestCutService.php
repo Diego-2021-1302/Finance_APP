@@ -6,6 +6,7 @@ use App\Models\Debt;
 use App\Models\DebtBalanceMovement;
 use App\Models\Commitment;
 use App\Models\Expense;
+use App\Models\LoanInterestAccrual;
 use App\Models\Payment;
 use App\Models\UserPreference;
 use App\Support\CreditCardChargeTypes;
@@ -131,6 +132,29 @@ class InterestCutService
             $balance = $entry['balance'];
             $movements = $debt ? $movementsByDebt->get($debt->id, collect()) : collect();
             $balanceEvents = $movements;
+            $loanAccruals = collect();
+            if ($kind === 'loan') {
+                $loanableType = $debt && $debt->commitment_id === null ? Debt::class : Commitment::class;
+                $loanableId = $loanableType === Debt::class
+                    ? $debt?->id
+                    : ($commitment?->id ?? $debt?->commitment_id);
+                $loanAccruals = LoanInterestAccrual::query()
+                    ->where('user_id', $userId)
+                    ->where('loanable_type', $loanableType)
+                    ->where('loanable_id', $loanableId)
+                    ->whereBetween('accrued_on', [$start->toDateString(), $through->toDateString()])
+                    ->orderBy('accrued_on')
+                    ->get();
+                if ($commitment) {
+                    foreach ($loanAccruals as $accrual) {
+                        if (bccomp((string) $accrual->capitalized_amount, '0.00', 2) <= 0) continue;
+                        $balanceEvents->push((object) [
+                            'occurred_at' => $accrual->accrued_on->copy()->endOfDay(),
+                            'delta' => (string) $accrual->capitalized_amount,
+                        ]);
+                    }
+                }
+            }
             if ($commitment && $kind === 'loan') {
                 $payments = Payment::query()
                     ->where('user_id', $userId)
@@ -215,6 +239,12 @@ class InterestCutService
                             bcmul($dayBalance['balance'], $dailyRate, 12),
                             12,
                         );
+                    }
+                }
+                if ($loanAccruals->isNotEmpty()) {
+                    $accruedInterestRaw = '0.000000000000';
+                    foreach ($loanAccruals as $accrual) {
+                        $accruedInterestRaw = bcadd($accruedInterestRaw, (string) $accrual->interest_amount, 12);
                     }
                 }
                 $accruedInterest = $this->roundMoney($accruedInterestRaw);
@@ -344,6 +374,16 @@ class InterestCutService
             ->get();
 
         $futureDelta = '0.00';
+        $futureAccruals = LoanInterestAccrual::query()
+            ->where('user_id', $userId)
+            ->where('loanable_type', Commitment::class)
+            ->where('loanable_id', $commitment->id)
+            ->whereDate('accrued_on', '>', $through->toDateString())
+            ->whereDate('accrued_on', '<=', $now->toDateString())
+            ->get(['capitalized_amount']);
+        foreach ($futureAccruals as $accrual) {
+            $futureDelta = bcadd($futureDelta, (string) $accrual->capitalized_amount, 2);
+        }
         $countedInterestOccurrences = [];
         foreach ($payments as $payment) {
             $occurrence = $payment->occurrence;

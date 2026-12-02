@@ -15,7 +15,7 @@ class LoanAmortizationRecalculationTest extends TestCase
 {
     use RefreshDatabase;
 
-    public function test_loan_amortization_recalculation_respects_past_payments_and_accrues_interest(): void
+    public function test_loan_amortization_keeps_daily_balance_and_fixed_installment(): void
     {
         $user = User::factory()->create();
         $account = Account::query()->create([
@@ -33,7 +33,7 @@ class LoanAmortizationRecalculationTest extends TestCase
             'next_due_date' => '2026-01-15',
             'is_active' => true,
             'opening_balance' => '10000.00',
-            'current_balance' => '10000.00',
+            'current_balance' => '10006.58',
             'interest_rate' => '12.000',
             'institution' => 'Bank',
             'reference_number' => 'LN-001',
@@ -60,7 +60,8 @@ class LoanAmortizationRecalculationTest extends TestCase
         $action = new RecalculateCommitmentAmortization();
         $action->execute($commitment);
 
-        $this->assertNotNull($occ1->fresh()->interest_accrued);
-        $this->assertEquals('9100.00', $commitment->fresh()->current_balance);
+        $this->assertNull($occ1->fresh()->interest_accrued);
+        $this->assertSame('1000.00', $commitment->fresh()->amount);
+        $this->assertSame('10006.58', $commitment->fresh()->current_balance);
     }
 }

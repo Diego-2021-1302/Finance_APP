@@ -1,7 +1,7 @@
 import { Link } from 'react-router-dom';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, Caption1, Field, Input, MessageBar, MessageBarBody, Subtitle1, Tab, TabList } from '@fluentui/react-components';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { api, createUuid } from '../api';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
@@ -717,8 +717,9 @@ function CommitmentsPage() {
   const [error, setError] = useState('');
   const [createCommitmentType, setCreateCommitmentType] = useState<CommitmentType>('utility');
   const [editCommitmentType, setEditCommitmentType] = useState<CommitmentType>('utility');
-  const [activeTab, setActiveTab] = useState<'all' | 'credit_card' | 'loan' | 'utility' | 'rent' | 'subscription' | 'insurance' | 'archived'>('utility');
+  const [activeTab, setActiveTab] = useState<'all' | 'credit_card' | 'loan' | 'utility' | 'rent' | 'subscription' | 'insurance' | 'archived'>('all');
   const [search, setSearch] = useState('');
+  const [searchInput, setSearchInput] = useState('');
   const [institution, setInstitution] = useState('');
   const [sort, setSort] = useState<'due' | 'amount' | 'name'>('due');
   const [page, setPage] = useState(1);
@@ -732,6 +733,10 @@ function CommitmentsPage() {
     idempotencyKey: string;
   } | null>(null);
   const queryClient = useQueryClient();
+  useEffect(() => {
+    const timeoutId = window.setTimeout(() => setSearch(searchInput.trim()), 250);
+    return () => window.clearTimeout(timeoutId);
+  }, [searchInput]);
   const query = useQuery({
     queryKey: [...financialQueryKeys.commitments, activeTab, search, institution, sort, page],
     queryFn: () => api.listCommitments({
@@ -997,7 +1002,7 @@ function CommitmentsPage() {
   return <div className="payments-page">
     <div className="payments-header">
       <div><Subtitle1>Pagos y obligaciones</Subtitle1><Caption1>Organiza vencimientos, registra pagos y revisa coberturas.</Caption1></div>
-      {activeTab !== 'archived' && <Button appearance="primary" onClick={() => setShowForm((value) => !value)}>{showForm ? 'Cerrar formulario' : activeTab === 'credit_card' ? 'Agregar tarjeta' : activeTab === 'loan' ? 'Agregar préstamo' : activeTab === 'rent' ? 'Agregar alquiler / vivienda' : activeTab === 'subscription' ? 'Agregar suscripción' : activeTab === 'insurance' ? 'Agregar seguro' : activeTab === 'utility' ? 'Nuevo pago recurrente' : 'Nuevo pago'}</Button>}
+      {activeTab !== 'archived' && <Button appearance="primary" onClick={() => setShowForm((value) => !value)}>{showForm ? 'Cerrar formulario' : activeTab === 'all' ? 'Agregar obligación' : activeTab === 'credit_card' ? 'Agregar tarjeta' : activeTab === 'loan' ? 'Agregar préstamo' : activeTab === 'rent' ? 'Agregar alquiler / vivienda' : activeTab === 'subscription' ? 'Agregar suscripción' : activeTab === 'insurance' ? 'Agregar seguro' : activeTab === 'utility' ? 'Nuevo pago recurrente' : 'Nuevo pago'}</Button>}
     </div>
     <TabList
       selectedValue={activeTab}
@@ -1013,6 +1018,7 @@ function CommitmentsPage() {
       aria-label="Categorías de compromisos"
       className="payments-tabs"
     >
+      <Tab value="all">Todos</Tab>
       <Tab value="credit_card">Tarjetas</Tab>
       <Tab value="loan">Préstamos</Tab>
       <Tab value="utility">Servicios y facturas</Tab>
@@ -1040,7 +1046,7 @@ function CommitmentsPage() {
     </div>
     <Card className="payment-filters">
       <div className="form-grid">
-        <Field label="Buscar"><Input value={search} onChange={(event) => { setSearch(event.target.value); setPage(1); }} placeholder="Nombre, institución o referencia" /></Field>
+        <Field label="Buscar"><Input value={searchInput} onChange={(event) => { setSearchInput(event.target.value); setPage(1); }} placeholder="Nombre, institución o referencia" /></Field>
         <Field label="Institución"><Input value={institution} onChange={(event) => { setInstitution(event.target.value); setPage(1); }} placeholder="Banco o proveedor" /></Field>
         <Field label="Ordenar"><select value={sort} onChange={(event) => { setSort(event.target.value as typeof sort); setPage(1); }}><option value="due">Próximo vencimiento</option><option value="amount">Importe</option><option value="name">Nombre</option></select></Field>
       </div>
@@ -1168,9 +1174,13 @@ function CommitmentsPage() {
             <details className="debt-action">
               <summary>Detalle de préstamo y amortización</summary>
               <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: '10px', marginTop: '8px' }}>
-                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Saldo pendiente</Caption1><strong className={financialAmountClass(item.currentBalance ?? item.amount, 'debt')}>{item.currentBalance ?? item.amount}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Deuda real actual</Caption1><strong className={financialAmountClass(item.currentBalance ?? item.openingBalance ?? item.amount, 'debt')}>{item.currentBalance ?? item.openingBalance ?? item.amount}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Monto inicial</Caption1><strong>{item.openingBalance ?? item.currentBalance ?? item.amount}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Intereses capitalizados</Caption1><strong>{item.accruedInterestTotal ?? 'RD$ 0.00'}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuotas aplicadas</Caption1><strong>{item.paymentsAppliedTotal ?? 'RD$ 0.00'}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Ajuste de conciliación</Caption1><strong>{item.balanceAdjustment ?? 'RD$ 0.00'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Tasa anual</Caption1><strong>{item.contractConditions?.annual_interest_rate ? `${item.contractConditions.annual_interest_rate}%` : item.interestRate ? `${item.interestRate}%` : 'No registrada'}</strong></Card>
-                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuota calculada</Caption1><strong className={financialAmountClass(item.amortization?.installment ?? item.amount, 'obligation')}>{item.amortization?.installment ?? item.amount}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuota fija</Caption1><strong className={financialAmountClass(item.amount, 'obligation')}>{item.amount}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Vencimiento final</Caption1><strong>{item.maturityDate ?? 'No registrado'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Plazo</Caption1><strong>{item.termMonths ?? item.contractConditions?.term_months ?? '—'} meses</strong></Card>
               </div>

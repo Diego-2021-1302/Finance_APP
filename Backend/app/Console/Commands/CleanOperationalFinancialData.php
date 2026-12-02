@@ -4,30 +4,68 @@ namespace App\Console\Commands;
 
 use Illuminate\Console\Command;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 
 class CleanOperationalFinancialData extends Command
 {
     protected $signature = 'finance:clean-operational-data {--force : Execute the cleanup instead of running in preview mode}';
 
-    protected $description = 'Remove income, expense and payment operational data while preserving users, accounts, savings and preferences';
+    protected $description = 'Preserve only users, piggy_bank_deposits and user_preferences; remove all other application data';
+
+    private const PRESERVED_TABLES = [
+        'users',
+        'piggy_bank_deposits',
+        'user_preferences',
+    ];
+
+    private const TABLES_IN_DELETE_ORDER = [
+        'notification_deliveries',
+        'chat_messages',
+        'imported_transactions',
+        'loan_interest_accruals',
+        'credit_card_statements',
+        'debt_balance_movements',
+        'account_transfers',
+        'transactions',
+        'payments',
+        'expenses',
+        'incomes',
+        'commitment_occurrences',
+        'reserves',
+        'budgets',
+        'debts',
+        'commitments',
+        'accounts',
+        'monthly_debt_history',
+        'personal_access_tokens',
+        'password_reset_tokens',
+        'sessions',
+        'cache_locks',
+        'cache',
+        'jobs',
+        'job_batches',
+        'failed_jobs',
+    ];
 
     public function handle(): int
     {
         $force = (bool) $this->option('force');
 
-        $counts = $this->counts();
-        $preserved = [
-            'users' => DB::table('users')->count(),
-            'accounts' => DB::table('accounts')->count(),
-            'reserves' => DB::table('reserves')->count(),
-            'budgets' => DB::table('budgets')->count(),
-            'piggy_bank_deposits' => DB::table('piggy_bank_deposits')->count(),
-            'account_transfers' => DB::table('account_transfers')->count(),
-        ];
+        $preserved = [];
+        foreach (self::PRESERVED_TABLES as $table) {
+            $preserved[$table] = Schema::hasTable($table) ? DB::table($table)->count() : 0;
+        }
+
+        $deletionCounts = [];
+        foreach (self::TABLES_IN_DELETE_ORDER as $table) {
+            if (Schema::hasTable($table)) {
+                $deletionCounts[$table] = DB::table($table)->count();
+            }
+        }
 
         $this->table(['Scope', 'Records'], array_merge(
-            array_map(fn ($name, $count) => [$name, $count], array_keys($counts), array_values($counts)),
             array_map(fn ($name, $count) => ['PRESERVE ' . $name, $count], array_keys($preserved), array_values($preserved)),
+            array_map(fn ($name, $count) => ['DELETE ' . $name, $count], array_keys($deletionCounts), array_values($deletionCounts)),
         ));
 
         if (!$force) {
@@ -36,60 +74,15 @@ class CleanOperationalFinancialData extends Command
         }
 
         DB::transaction(function () {
-            DB::table('notification_deliveries')->delete();
-            DB::table('imported_transactions')->delete();
-            DB::table('monthly_debt_history')->delete();
-            DB::table('debt_balance_movements')->delete();
-            DB::table('credit_card_statements')->delete();
-
-            DB::table('transactions')->whereIn('kind', [
-                'income_receipt',
-                'commitment_payment',
-                'debt_payment',
-                'expense',
-                'increase',
-                'overdraft_fee',
-                'reversal',
-            ])->delete();
-
-            DB::table('payments')->delete();
-            DB::table('expenses')->delete();
-            DB::table('incomes')->delete();
-            DB::table('commitment_occurrences')->delete();
-            DB::table('commitments')->delete();
-            DB::table('debts')->delete();
-
-            DB::table('accounts')
-                ->whereNull('debt_id')
-                ->whereNull('commitment_id')
-                ->update(['updated_at' => now()]);
+            foreach (self::TABLES_IN_DELETE_ORDER as $table) {
+                if (Schema::hasTable($table)) {
+                    DB::table($table)->delete();
+                }
+            }
         }, 3);
 
-        $this->info('Operational financial data cleaned successfully.');
-        $this->table(['Preserved scope', 'Records'], array_map(
-            fn ($name, $count) => [$name, $count],
-            array_keys($preserved),
-            array_values($preserved),
-        ));
+        $this->info('Database cleaned successfully. Only users, piggy_bank_deposits and user_preferences were preserved.');
 
         return self::SUCCESS;
-    }
-
-    private function counts(): array
-    {
-        return [
-            'incomes' => DB::table('incomes')->count(),
-            'expenses' => DB::table('expenses')->count(),
-            'payments' => DB::table('payments')->count(),
-            'financial_transactions' => DB::table('transactions')->count(),
-            'commitments' => DB::table('commitments')->count(),
-            'commitment_occurrences' => DB::table('commitment_occurrences')->count(),
-            'debts' => DB::table('debts')->count(),
-            'credit_card_statements' => DB::table('credit_card_statements')->count(),
-            'debt_balance_movements' => DB::table('debt_balance_movements')->count(),
-            'monthly_debt_history' => DB::table('monthly_debt_history')->count(),
-            'imported_transactions' => DB::table('imported_transactions')->count(),
-            'notification_deliveries' => DB::table('notification_deliveries')->count(),
-        ];
     }
 }

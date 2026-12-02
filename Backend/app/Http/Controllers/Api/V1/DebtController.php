@@ -79,6 +79,7 @@ class DebtController extends Controller
                 $debtAttributes['maturity_date'] = $maturityDate->toDateString();
                 $debtAttributes['term_months'] = $schedule['months_remaining'];
                 $debtAttributes['amortization_type'] = $validated['recurrence'];
+                $debtAttributes['last_interest_accrued_on'] = now()->toDateString();
             }
 
             $approvedLimit = null;
@@ -187,6 +188,7 @@ class DebtController extends Controller
             'institution' => ['nullable', 'string', 'max:160'],
             'loan_number' => ['nullable', 'string', 'max:80'],
             'installment_amount' => ['nullable', 'numeric', 'gt:0', 'decimal:0,2'],
+            'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:100', 'decimal:0,3'],
             'next_payment_date' => ['nullable', 'date'],
             'recurrence' => ['nullable', 'in:biweekly,monthly'],
             'maturity_date' => ['nullable', 'date'],
@@ -237,6 +239,8 @@ class DebtController extends Controller
                     'due_date' => $nextPayment->toDateString(),
                     'term_months' => $schedule['months_remaining'],
                     'amortization_type' => $recurrence,
+                    'interest_rate' => array_key_exists('interest_rate', $validated) ? $validated['interest_rate'] : $record->interest_rate,
+                    'last_interest_accrued_on' => now()->toDateString(),
                 ];
             }
 
@@ -794,6 +798,7 @@ class DebtController extends Controller
                 )->toDateString()
                 : $debt->due_date?->toDateString(),
             'term_months' => $debt->term_months,
+            'interest_rate' => $debt->interest_rate,
             'remaining_installments' => $remainingInstallments,
             'amortization_type' => $debt->amortization_type,
             'reference_number' => $debt->reference_number,

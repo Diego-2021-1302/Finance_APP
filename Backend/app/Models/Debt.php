@@ -9,7 +9,7 @@ use Illuminate\Database\Eloquent\Relations\HasMany;
 class Debt extends Model
 {
     protected $fillable = [
-        'user_id', 'account_id', 'commitment_id', 'name', 'kind', 'outstanding_amount', 'minimum_payment', 'minimum_payment_confirmed', 'due_date', 'last_four', 'reference_number', 'institution', 'maturity_date',
+        'user_id', 'account_id', 'commitment_id', 'name', 'kind', 'outstanding_amount', 'opening_balance', 'loan_baseline_on', 'minimum_payment', 'minimum_payment_confirmed', 'interest_rate', 'last_interest_accrued_on', 'due_date', 'last_four', 'reference_number', 'institution', 'maturity_date',
         'statement_day', 'payment_grace_days', 'statement_balance', 'credit_limit',
         'approved_credit_limit', 'authorized_overdraft_limit', 'limit_status',
         'cash_advance_interest_rate', 'moratorium_interest_rate', 'membership_fee_amount', 'insurance_fee_amount',
@@ -24,8 +24,12 @@ class Debt extends Model
     {
         return [
             'outstanding_amount' => 'decimal:2',
+            'opening_balance' => 'decimal:2',
+            'loan_baseline_on' => 'date',
             'minimum_payment' => 'decimal:2',
             'minimum_payment_confirmed' => 'boolean',
+            'interest_rate' => 'decimal:3',
+            'last_interest_accrued_on' => 'date',
             'statement_balance' => 'decimal:2',
             'credit_limit' => 'decimal:2',
             'approved_credit_limit' => 'decimal:2',

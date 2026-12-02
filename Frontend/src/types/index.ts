@@ -137,6 +137,10 @@ export interface CommitmentRecord {
   referenceNumber?: string | null;
   institution?: string | null;
   currentBalance?: string | null;
+  openingBalance?: string | null;
+  accruedInterestTotal?: string | null;
+  paymentsAppliedTotal?: string | null;
+  balanceAdjustment?: string | null;
   statementBalance?: string | null;
   cardPaymentMode?: 'minimum' | 'statement';
   minimumPayment?: string | null;
@@ -200,6 +204,7 @@ export interface DebtRecord {
   dueDate: string;
   dueDateIso?: string | null;
   minimumConfirmed?: boolean;
+  interestRate?: string | null;
   lastFour?: string | null;
   approvedCreditLimit?: string | null;
   authorizedOverdraftLimit?: string | null;

@@ -1,189 +1,53 @@
-{"level":"info","time":"2026-12-01T17:24:35Z","message":"Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps"}
-{"level":"info","time":"2026-12-01T17:24:35Z","message":"Requesting new quick Tunnel on trycloudflare.com..."}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"+--------------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"|  https://noon-divorce-plastics-financing.trycloudflare.com                                 |"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"+--------------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"Version 2026.9.3 (Checksum f096265ec2fcbe9bb6e2d64268db167ced3fcbb83d894bdb9e2fcdb26f2ea7e2)"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"GOOS: windows, GOVersion: go1.26.8, GoArch: amd64"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"Settings: map[ha-connections:1 logfile:cloudflared.log pidfile:cloudflared.pid protocol:quic url:http://localhost:8021]"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"cloudflared will not automatically update on Windows systems."}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"Generated Connector ID: b3b4e7fb-c47f-4acd-9a3e-305ee2b46b39"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"Initial protocol quic"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"ICMP proxy will use 2001:1308:2636:2700::2 in zone Ethernet as source for IPv6"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
-{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-01T17:24:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"ICMP proxy will use 2001:1308:2636:2700::2 in zone Ethernet as source for IPv6"}
-{"level":"info","time":"2026-12-01T17:24:40Z","message":"Starting metrics server on 127.0.0.1:20242/metrics"}
-{"level":"info","event":0,"connection":"e59ac200-8656-44ba-bc85-c7af99610464","connIndex":0,"location":"mia04","ip":"2606:4700:a8::4","protocol":"quic","time":"2026-12-01T17:24:40Z","message":"Registered tunnel connection"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"+-------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|                               CONNECTIVITY PRE-CHECKS                               |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"+-------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  COMPONENT         TARGET                     STATUS  DETAILS                       |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully     |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully     |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful    |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  UDP Connectivity  region2.v2.argotunnel.com  PASS    QUIC connection successful    |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful  |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  TCP Connectivity  region2.v2.argotunnel.com  PASS    HTTP/2 connection successful  |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable              |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|                                                                                     |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"|  SUMMARY: Environment is healthy. cloudflared will use 'quic' as primary protocol.  |"}
-{"level":"info","time":"2026-12-01T17:24:41Z","message":"+-------------------------------------------------------------------------------------+"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"DNS Resolution","target":"region1.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"DNS Resolution","target":"region2.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"UDP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"QUIC connection successful","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"UDP Connectivity","target":"region2.v2.argotunnel.com","status":"pass","details":"QUIC connection successful","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"TCP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"HTTP/2 connection successful","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"TCP Connectivity","target":"region2.v2.argotunnel.com","status":"pass","details":"HTTP/2 connection successful","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","component":"Cloudflare API","target":"api.cloudflare.com:443","status":"pass","details":"API is reachable","time":"2026-12-01T17:24:41Z","message":"precheck"}
-{"level":"info","run_id":"0da9da8d-07c4-4f1a-802e-3c5d8e99c668","hard_fail":false,"suggested_protocol":"quic","time":"2026-12-01T17:24:41Z","message":"precheck complete"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:19:45Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","event":0,"ip":"2606:4700:a8::4","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-01T18:23:23Z","message":"Serve tunnel error"}
-{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-01T18:23:23Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"198.41.200.73","connIndex":0,"time":"2026-12-01T18:23:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"8831005a-ef1a-4417-b0d1-b5325ace7e65","connIndex":0,"location":"atl11","ip":"198.41.200.73","protocol":"quic","time":"2026-12-01T18:23:25Z","message":"Registered tunnel connection"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:24:50Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:29:55Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:35:00Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:40:05Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:45:10Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:50:15Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T18:55:20Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T19:00:25Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T19:05:30Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T19:10:35Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T19:15:40Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","event":0,"ip":"198.41.200.73","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-01T19:15:41Z","message":"Serve tunnel error"}
-{"level":"info","event":0,"ip":"198.41.200.73","connIndex":0,"time":"2026-12-01T19:15:41Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-01T19:15:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::1","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:15:46Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-01T19:15:46Z","message":"Retrying connection in up to 4s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-01T19:15:49Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:15:54Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-01T19:15:54Z","message":"Retrying connection in up to 8s"}
-{"level":"info","event":0,"ip":"198.41.192.107","connIndex":0,"time":"2026-12-01T19:15:55Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.107","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:16:00Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.107","connIndex":0,"time":"2026-12-01T19:16:00Z","message":"Retrying connection in up to 16s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T19:16:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::5","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:16:15Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T19:16:15Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-01T19:16:27Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:16:32Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-01T19:16:32Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T19:16:37Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::5","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::5]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:16:37Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T19:16:37Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.107","connIndex":0,"time":"2026-12-01T19:17:09Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.107","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:17:14Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.107","connIndex":0,"time":"2026-12-01T19:17:14Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.63","connIndex":0,"time":"2026-12-01T19:17:21Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.63","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:17:26Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.63","connIndex":0,"time":"2026-12-01T19:17:26Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-01T19:17:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::7","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::7]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:17:26Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-01T19:17:26Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.107","connIndex":0,"time":"2026-12-01T19:17:40Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.107","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:17:45Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.107","connIndex":0,"time":"2026-12-01T19:17:45Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T19:17:57Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::2","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a8::2]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:17:57Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T19:17:57Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::6","connIndex":0,"time":"2026-12-01T19:17:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::6","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::6]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:17:59Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::6","connIndex":0,"time":"2026-12-01T19:17:59Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:18:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.23","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:18:15Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:18:15Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-01T19:18:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.67","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:18:29Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-01T19:18:29Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-01T19:18:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::10","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::10]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:18:52Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-01T19:18:52Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.27","connIndex":0,"time":"2026-12-01T19:19:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"f79045f7-de20-47a0-b698-da43c7ce8f7b","connIndex":0,"location":"atl06","ip":"198.41.192.27","protocol":"quic","time":"2026-12-01T19:19:23Z","message":"Registered tunnel connection"}
-{"level":"error","event":0,"ip":"198.41.192.27","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-01T19:46:25Z","message":"Serve tunnel error"}
-{"level":"info","event":0,"ip":"198.41.192.27","connIndex":0,"time":"2026-12-01T19:46:25Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::3","connIndex":0,"time":"2026-12-01T19:46:26Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::3","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:46:31Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::3","connIndex":0,"time":"2026-12-01T19:46:31Z","message":"Retrying connection in up to 4s"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:46:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.23","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:46:39Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:46:39Z","message":"Retrying connection in up to 8s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::8","connIndex":0,"time":"2026-12-01T19:46:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::8","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:46:44Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::8","connIndex":0,"time":"2026-12-01T19:46:44Z","message":"Retrying connection in up to 16s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T19:46:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::2","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:46:57Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T19:46:57Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:47:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.23","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:47:08Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:47:08Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-01T19:47:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:47:28Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-01T19:47:28Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::9","connIndex":0,"time":"2026-12-01T19:47:58Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::9","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a8::9]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:47:58Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::9","connIndex":0,"time":"2026-12-01T19:47:58Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:48:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.23","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:48:29Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-01T19:48:29Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-01T19:48:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::4","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a8::4]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:48:50Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-01T19:48:50Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.63","connIndex":0,"time":"2026-12-01T19:49:17Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.63","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:49:22Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.63","connIndex":0,"time":"2026-12-01T19:49:22Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-01T19:49:33Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::1","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a8::1]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:49:33Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-01T19:49:33Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-01T19:49:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::7","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::7]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:49:39Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-01T19:49:39Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-01T19:49:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:49:55Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-01T19:49:55Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.27","connIndex":0,"time":"2026-12-01T19:50:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.27","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:50:07Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.27","connIndex":0,"time":"2026-12-01T19:50:07Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::2","connIndex":0,"time":"2026-12-01T19:50:16Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::2","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::2]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:50:16Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::2","connIndex":0,"time":"2026-12-01T19:50:16Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-01T19:50:33Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.47","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:50:38Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-01T19:50:38Z","message":"Retrying connection in up to 32s"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-01T19:50:46Z","message":"Failed to refresh DNS local resolver"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T19:51:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::2","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a8::2]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:51:10Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T19:51:10Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.63","connIndex":0,"time":"2026-12-01T19:51:32Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.63","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T19:51:37Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.63","connIndex":0,"time":"2026-12-01T19:51:37Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T19:51:52Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::5","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:63058->[2606:4700:a0::5]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-01T19:51:52Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T19:51:52Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-01T19:51:53Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"f3b657c2-7e2a-464e-81d1-25bf727d134b","connIndex":0,"location":"atl12","ip":"198.41.192.47","protocol":"quic","time":"2026-12-01T19:51:53Z","message":"Registered tunnel connection"}
-{"level":"error","event":0,"ip":"198.41.192.47","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-01T20:27:21Z","message":"Serve tunnel error"}
-{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-01T20:27:21Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T20:27:21Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a0::5","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T20:27:26Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-01T20:27:26Z","message":"Retrying connection in up to 4s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T20:27:29Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::2","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T20:27:34Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-01T20:27:34Z","message":"Retrying connection in up to 8s"}
-{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-01T20:27:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.193","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T20:27:44Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-01T20:27:44Z","message":"Retrying connection in up to 16s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-01T20:27:45Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::1","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T20:27:50Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-01T20:27:50Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.192.77","connIndex":0,"time":"2026-12-01T20:28:17Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.192.77","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-01T20:28:22Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.192.77","connIndex":0,"time":"2026-12-01T20:28:22Z","message":"Retrying connection in up to 32s"}
-{"level":"info","event":0,"ip":"198.41.200.193","connIndex":0,"time":"2026-12-01T20:28:44Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"e5046050-54ab-4a2c-84a7-4e2b237c3275","connIndex":0,"location":"atl14","ip":"198.41.200.193","protocol":"quic","time":"2026-12-01T20:28:44Z","message":"Registered tunnel connection"}
+{"level":"info","time":"2026-12-02T19:28:57Z","message":"Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps"}
+{"level":"info","time":"2026-12-02T19:28:57Z","message":"Requesting new quick Tunnel on trycloudflare.com..."}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"+--------------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"|  https://tell-elect-inquire-resistance.trycloudflare.com                                   |"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"+--------------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"Version 2026.9.3 (Checksum f096265ec2fcbe9bb6e2d64268db167ced3fcbb83d894bdb9e2fcdb26f2ea7e2)"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"GOOS: windows, GOVersion: go1.26.8, GoArch: amd64"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"Settings: map[ha-connections:1 logfile:cloudflared.log pidfile:cloudflared.pid protocol:quic url:http://localhost:8021]"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"cloudflared will not automatically update on Windows systems."}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"Generated Connector ID: 014a9f1f-d894-4cc4-b5b4-ab6670b9c319"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"Initial protocol quic"}
+{"level":"info","time":"2026-12-02T19:29:01Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
+{"level":"info","time":"2026-12-02T19:29:02Z","message":"ICMP proxy will use 2001:1308:2685:2100::1 in zone Ethernet as source for IPv6"}
+{"level":"info","time":"2026-12-02T19:29:02Z","message":"cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool"}
+{"level":"info","time":"2026-12-02T19:29:02Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
+{"level":"info","event":0,"ip":"2606:4700:a0::9","connIndex":0,"time":"2026-12-02T19:29:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","time":"2026-12-02T19:29:02Z","message":"ICMP proxy will use 2001:1308:2685:2100::1 in zone Ethernet as source for IPv6"}
+{"level":"info","time":"2026-12-02T19:29:02Z","message":"Starting metrics server on 127.0.0.1:20244/metrics"}
+{"level":"error","event":0,"ip":"2606:4700:a0::9","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-02T19:29:07Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::9","connIndex":0,"time":"2026-12-02T19:29:07Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::9","connIndex":0,"time":"2026-12-02T19:29:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"+----------------------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|                                      CONNECTIVITY PRE-CHECKS                                       |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"+----------------------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  COMPONENT         TARGET                     STATUS  DETAILS                                      |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully                    |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully                    |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful                   |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  UDP Connectivity  region2.v2.argotunnel.com  FAIL    QUIC connection failed                       |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful                 |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  TCP Connectivity  region2.v2.argotunnel.com  FAIL    HTTP/2 connection is blocked or unreachable  |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable                             |"}
+{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  ERROR: Allow outbound QUIC traffic on port 7844 or use HTTP2.                                     |"}
+{"level":"info","time":"2026-12-02T19:29:13Z","message":"|  ERROR: Allow outbound TCP on port 7844.                                                           |"}
+{"level":"info","time":"2026-12-02T19:29:13Z","message":"|                                                                                                    |"}
+{"level":"info","time":"2026-12-02T19:29:13Z","message":"|  SUMMARY: Environment has critical failures. cloudflared may not be able to establish a tunnel.    |"}
+{"level":"info","time":"2026-12-02T19:29:13Z","message":"+----------------------------------------------------------------------------------------------------+"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"DNS Resolution","target":"region1.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"DNS Resolution","target":"region2.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"UDP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"QUIC connection successful","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"UDP Connectivity","target":"region2.v2.argotunnel.com","status":"fail","details":"QUIC connection failed","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"TCP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"HTTP/2 connection successful","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"TCP Connectivity","target":"region2.v2.argotunnel.com","status":"fail","details":"HTTP/2 connection is blocked or unreachable","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"Cloudflare API","target":"api.cloudflare.com:443","status":"pass","details":"API is reachable","time":"2026-12-02T19:29:13Z","message":"precheck"}
+{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","hard_fail":true,"time":"2026-12-02T19:29:13Z","message":"precheck complete"}
+{"level":"error","event":0,"ip":"2606:4700:a8::9","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-02T19:29:13Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::9","connIndex":0,"time":"2026-12-02T19:29:13Z","message":"Retrying connection in up to 4s"}
+{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-02T19:29:14Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"34a1f9ad-e320-4327-b801-ebf64700bb97","connIndex":0,"location":"mia01","ip":"198.41.192.47","protocol":"quic","time":"2026-12-02T19:29:15Z","message":"Registered tunnel connection"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T20:14:08Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T20:29:13Z","message":"Failed to refresh DNS local resolver"}
