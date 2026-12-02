@@ -71,6 +71,7 @@ export default function App() {
 
   useEffect(() => {
     document.documentElement.dataset.theme = isDark ? 'dark' : 'light';
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', isDark ? '#0e1e36' : '#ffffff');
   }, [isDark]);
 
   return <FluentProvider theme={theme} className="fluent-root">

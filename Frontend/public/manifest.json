@@ -30,7 +30,7 @@
   ],
   "start_url": "/",
   "background_color": "#060b14",
-  "theme_color": "#060b14",
+  "theme_color": "#ffffff",
   "display": "standalone",
   "orientation": "portrait",
   "scope": "/",
