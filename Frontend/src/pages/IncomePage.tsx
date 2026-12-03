@@ -134,13 +134,18 @@ export function IncomePage() {
 
     <Card className="content-card">
       <Subtitle1>Historial de ingresos</Subtitle1>
-      {incomes.data.length === 0 ? <EmptyState label="Aún no tienes ingresos registrados." /> : <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
-        {incomes.data.map((income) => <div className="record-heading" key={income.id}>
-          <div><strong>{income.source}</strong><Caption1>{income.expectedDate} · {income.status}</Caption1></div>
-          <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><strong>{income.amount}</strong>
-            <Button size="small" appearance="subtle" onClick={() => { setError(''); setEditingIncome(income); }}>Editar</Button>
-            <Button size="small" appearance="subtle" style={{ color: 'var(--color-danger)' }} disabled={deleteIncome.isPending} onClick={() => { if (confirm(`¿Deseas eliminar el ingreso "${income.source}"?`)) deleteIncome.mutate(income.id!); }}>Eliminar</Button>
-            {income.status !== 'Recibido' && <>
+      {incomes.data.length === 0 ? <EmptyState label="Aún no tienes ingresos registrados." /> : <div className="income-history">
+        {incomes.data.map((income) => <div className="income-history-row" key={income.id}>
+          <div className="income-history-main">
+            <div className="income-history-copy"><strong>{income.source}</strong><Caption1>{income.expectedDate} · {income.status}</Caption1></div>
+            <strong className="income-history-amount">{income.amount}</strong>
+          </div>
+          <div className="income-history-actions">
+            <div className="income-history-edit-actions">
+              <Button size="small" appearance="subtle" onClick={() => { setError(''); setEditingIncome(income); }}>Editar</Button>
+              <Button size="small" appearance="subtle" style={{ color: 'var(--color-danger)' }} disabled={deleteIncome.isPending} onClick={() => { if (confirm(`¿Deseas eliminar el ingreso "${income.source}"?`)) deleteIncome.mutate(income.id!); }}>Eliminar</Button>
+            </div>
+            {income.status !== 'Recibido' && <div className="income-history-receipt">
               <select aria-label="Cuenta de destino" value={accountId} onChange={(event) => setAccountId(event.target.value)}><option value="">Cuenta</option>{liquidAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select>
               <Button size="small" appearance="secondary" disabled={!accountId || receive.isPending} onClick={() => {
                 const key = receiptKeys[income.id!] ?? createUuid();
@@ -151,7 +156,7 @@ export function IncomePage() {
                 if (pendingMinor === null || pendingMinor <= 0n) return;
                 receive.mutate({ id: income.id!, amount: minorToDecimal(pendingMinor), key });
               }}>Confirmar recibido</Button>
-            </>}
+            </div>}
           </div>
         </div>)}
       </div>}

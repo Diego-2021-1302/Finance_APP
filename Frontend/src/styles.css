@@ -779,6 +779,18 @@ input::placeholder {
 .record-heading > div { display: grid; gap: 4px; }
 .record-heading > strong { color: var(--primary); font-size: 16px; white-space: nowrap; }
 
+.income-history { display: grid; gap: 8px; margin-top: 12px; }
+.income-history-row { display: grid; gap: 10px; padding: 12px 0; border-top: 1px solid var(--border-subtle); }
+.income-history-row:first-child { border-top: 0; padding-top: 4px; }
+.income-history-main { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: start; gap: 12px; }
+.income-history-copy { display: grid; gap: 3px; min-width: 0; }
+.income-history-copy strong { overflow-wrap: anywhere; }
+.income-history-amount { color: var(--primary); font-size: 16px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.income-history-actions { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+.income-history-edit-actions { display: flex; gap: 4px; }
+.income-history-receipt { display: flex; align-items: center; justify-content: flex-end; flex-wrap: wrap; gap: 8px; }
+.income-history-receipt select { min-height: 34px; max-width: 220px; }
+
 .calendar-controls { display: flex; align-items: flex-end; gap: 8px; }
 .calendar-controls [class*="field"] { width: 165px; }
 
@@ -2606,6 +2618,11 @@ h1, h2, h3, .brand-name, .page-title, [class*="subtitle"] { font-family: "Plus J
   .app-frame .payments-header > * { min-width: 0; }
   .app-frame .record-heading { flex-wrap: wrap; }
   .app-frame .record-heading > * { min-width: 0; }
+  .app-frame .income-history-main { grid-template-columns: minmax(0, 1fr) auto; }
+  .app-frame .income-history-actions { display: grid; grid-template-columns: minmax(0, 1fr); }
+  .app-frame .income-history-edit-actions { justify-content: flex-start; }
+  .app-frame .income-history-receipt { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: stretch; }
+  .app-frame .income-history-receipt select { width: 100%; max-width: none; }
   .app-frame .expense-category-layout, .app-frame .interest-cut-pie-layout { grid-template-columns: minmax(0, 1fr); }
   .app-frame .commitment-form-overlay { align-items: center; padding: 12px; }
   .app-frame .commitment-form-panel { width: 100%; max-height: calc(100dvh - 24px); border-radius: 12px !important; }
