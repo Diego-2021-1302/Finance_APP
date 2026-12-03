@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useState, type FormEvent } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { Button, Card, Caption1, Field, Input, MessageBar, MessageBarBody, Subtitle1 } from '@fluentui/react-components';
 import { api, createUuid } from '../api';
@@ -6,6 +6,8 @@ import { financialQueryKeys } from '../api/queryKeys';
 import { decimalToMinor, minorToDecimal } from '../utils/money';
 import { EmptyState, ErrorState, LoadingState } from '../components/DataState';
 import { financialAmountClass } from '../utils/money';
+import { toIsoDate } from '../utils/date';
+import type { IncomeRecord } from '../types';
 
 const today = new Date();
 const todayIso = `${today.getFullYear()}-${String(today.getMonth() + 1).padStart(2, '0')}-${String(today.getDate()).padStart(2, '0')}`;
@@ -22,6 +24,8 @@ export function IncomePage() {
   const [recurrenceDay, setRecurrenceDay] = useState('15');
   const [recurrenceSecondDay, setRecurrenceSecondDay] = useState('31');
   const [message, setMessage] = useState('');
+  const [error, setError] = useState('');
+  const [editingIncome, setEditingIncome] = useState<IncomeRecord | null>(null);
   const [receiptKeys, setReceiptKeys] = useState<Record<string, string>>({});
 
   const invalidate = async () => {
@@ -57,6 +61,33 @@ export function IncomePage() {
     onSuccess: async () => { setMessage('Recepción registrada y saldo actualizado.'); await invalidate(); },
   });
 
+  const updateIncome = useMutation({
+    mutationFn: ({ id, input }: { id: string; input: { source: string; amount: string; expected_date: string } }) => api.updateIncome(id, input),
+    onSuccess: async () => { setEditingIncome(null); setError(''); setMessage('Ingreso actualizado correctamente.'); await invalidate(); },
+    onError: (cause) => setError(cause.message),
+  });
+
+  const deleteIncome = useMutation({
+    mutationFn: (id: string) => api.deleteIncome(id),
+    onSuccess: async () => { setEditingIncome(null); setError(''); setMessage('Ingreso eliminado correctamente.'); await invalidate(); },
+    onError: (cause) => setError(cause.message),
+  });
+
+  function submitUpdate(event: FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!editingIncome?.id) return;
+    const data = new FormData(event.currentTarget);
+    setError('');
+    updateIncome.mutate({
+      id: editingIncome.id,
+      input: {
+        source: String(data.get('source')),
+        amount: String(data.get('amount')).replace(/[^0-9.]/g, ''),
+        expected_date: String(data.get('expected_date')),
+      },
+    });
+  }
+
   const totalExpected = useMemo(() => incomes.data?.reduce((sum, item) => sum + (item.status === 'Recibido' ? 0 : Number(item.amount.replace(/[^0-9.-]/g, ''))), 0) ?? 0, [incomes.data]);
   const received = useMemo(() => incomes.data?.reduce((sum, item) => sum + Number(item.receivedAmount?.replace(/[^0-9.-]/g, '') ?? 0), 0) ?? 0, [incomes.data]);
 
@@ -67,6 +98,7 @@ export function IncomePage() {
 
   return <div style={{ display: 'grid', gap: 16 }}>
     {message && <MessageBar><MessageBarBody>{message}</MessageBarBody></MessageBar>}
+    {error && <MessageBar intent="error"><MessageBarBody>{error}</MessageBarBody></MessageBar>}
     <div className="metric-grid">
       <Card className="metric-card"><Caption1>Ingresos recibidos</Caption1><div className={`metric-value ${financialAmountClass(received, 'income')}`}>{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(received)}</div></Card>
       <Card className="metric-card"><Caption1>Ingresos previstos pendientes</Caption1><div className="metric-value">{new Intl.NumberFormat('es-DO', { style: 'currency', currency: 'DOP' }).format(totalExpected)}</div></Card>
@@ -87,12 +119,27 @@ export function IncomePage() {
       {create.isError && <MessageBar intent="error"><MessageBarBody>No se pudo registrar el ingreso. Revisa los datos e inténtalo de nuevo.</MessageBarBody></MessageBar>}
     </Card>
 
+    {editingIncome && <Card className="content-card">
+      <Subtitle1>Editar ingreso: {editingIncome.source}</Subtitle1>
+      <form onSubmit={submitUpdate} style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(180px, 1fr))', gap: 12, marginTop: 12 }}>
+        <Field label="Concepto" required><Input name="source" defaultValue={editingIncome.source} required maxLength={160} /></Field>
+        <Field label="Monto neto" required><Input name="amount" type="number" min="0.01" step="0.01" defaultValue={editingIncome.amountDecimal} required /></Field>
+        <Field label="Fecha de cobro" required><Input name="expected_date" type="date" defaultValue={toIsoDate(editingIncome.expectedDate) ?? todayIso} required /></Field>
+        <div style={{ alignSelf: 'end', display: 'flex', gap: 8 }}>
+          <Button type="submit" appearance="primary" disabled={updateIncome.isPending}>{updateIncome.isPending ? 'Guardando…' : 'Actualizar ingreso'}</Button>
+          <Button appearance="subtle" onClick={() => setEditingIncome(null)}>Cancelar</Button>
+        </div>
+      </form>
+    </Card>}
+
     <Card className="content-card">
       <Subtitle1>Historial de ingresos</Subtitle1>
       {incomes.data.length === 0 ? <EmptyState label="Aún no tienes ingresos registrados." /> : <div style={{ display: 'grid', gap: 8, marginTop: 12 }}>
         {incomes.data.map((income) => <div className="record-heading" key={income.id}>
           <div><strong>{income.source}</strong><Caption1>{income.expectedDate} · {income.status}</Caption1></div>
           <div style={{ display: 'flex', alignItems: 'center', gap: 10 }}><strong>{income.amount}</strong>
+            <Button size="small" appearance="subtle" onClick={() => { setError(''); setEditingIncome(income); }}>Editar</Button>
+            <Button size="small" appearance="subtle" style={{ color: 'var(--color-danger)' }} disabled={deleteIncome.isPending} onClick={() => { if (confirm(`¿Deseas eliminar el ingreso "${income.source}"?`)) deleteIncome.mutate(income.id!); }}>Eliminar</Button>
             {income.status !== 'Recibido' && <>
               <select aria-label="Cuenta de destino" value={accountId} onChange={(event) => setAccountId(event.target.value)}><option value="">Cuenta</option>{liquidAccounts.map((account) => <option key={account.id} value={account.id}>{account.name}</option>)}</select>
               <Button size="small" appearance="secondary" disabled={!accountId || receive.isPending} onClick={() => {
