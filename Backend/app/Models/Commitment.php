@@ -10,7 +10,7 @@ class Commitment extends Model
 {
     protected $fillable = [
         'user_id', 'account_id', 'debt_id', 'name', 'type', 'amount', 'frequency', 'next_due_date', 'is_active', 'notes',
-        'reference_number', 'institution', 'opening_balance', 'current_balance', 'interest_rate', 'loan_baseline_on', 'last_interest_accrued_on', 'category', 'maturity_date',
+        'reference_number', 'institution', 'opening_balance', 'current_balance', 'interest_rate', 'interest_day_basis', 'interest_accrue_through_today', 'loan_baseline_on', 'last_interest_accrued_on', 'category', 'maturity_date',
         'statement_day', 'payment_grace_days', 'statement_balance', 'card_payment_mode', 'credit_limit',
         'approved_credit_limit', 'authorized_overdraft_limit', 'limit_status',
         'cash_advance_interest_rate', 'moratorium_interest_rate', 'membership_fee_amount', 'insurance_fee_amount',
@@ -32,6 +32,8 @@ class Commitment extends Model
             'approved_credit_limit' => 'decimal:2',
             'authorized_overdraft_limit' => 'decimal:2',
             'interest_rate' => 'decimal:3',
+            'interest_day_basis' => 'integer',
+            'interest_accrue_through_today' => 'boolean',
             'loan_baseline_on' => 'date',
             'last_interest_accrued_on' => 'date',
             'cash_advance_interest_rate' => 'decimal:3',

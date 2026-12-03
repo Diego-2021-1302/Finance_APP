@@ -724,6 +724,7 @@ function CommitmentsPage() {
   const [sort, setSort] = useState<'due' | 'amount' | 'name'>('due');
   const [page, setPage] = useState(1);
   const [paymentKeys, setPaymentKeys] = useState<Record<string, string>>({});
+  const [paymentAmounts, setPaymentAmounts] = useState<Record<string, string>>({});
   const [cardPaymentPreview, setCardPaymentPreview] = useState<{
     commitment: CommitmentRecord;
     occurrenceId: string;
@@ -805,8 +806,12 @@ function CommitmentsPage() {
   });
 
   const pay = useMutation({
-    mutationFn: ({ id, occurrenceId, input }: { id: string; occurrenceId: string; input: { amount: string; account_id: string; paid_at: string; idempotency_key: string } }) => api.recordCommitmentPayment(id, occurrenceId, input),
-    onSuccess: async () => {
+    mutationFn: ({ id, occurrenceId, input }: { id: string; occurrenceId: string; input: { amount: string; account_id: string; paid_at: string; idempotency_key: string; custom_installment?: boolean } }) => api.recordCommitmentPayment(id, occurrenceId, input),
+    onSuccess: async (_result, variables) => {
+      setPaymentAmounts((current) => {
+        const { [variables.occurrenceId]: _paidAmount, ...remainingAmounts } = current;
+        return remainingAmounts;
+      });
       setCardPaymentPreview(null);
       await invalidateCommitmentData();
     },
@@ -863,6 +868,8 @@ function CommitmentsPage() {
       institution: String(data.get('institution') || '') || null,
       current_balance: String(data.get('current_balance') || '') || null,
       interest_rate: String(data.get('interest_rate') || '') || null,
+      interest_day_basis: type === 'loan' ? Number(data.get('interest_day_basis') || 365) as 360 | 365 : undefined,
+      interest_accrue_through_today: type === 'loan' && data.get('interest_accrue_through_today') === '1',
       category: String(data.get('category') || '') || null,
       maturity_date: String(data.get('maturity_date') || '') || null,
       notes: String(data.get('notes') || '') || null,
@@ -925,6 +932,8 @@ function CommitmentsPage() {
           institution: String(data.get('institution') || '') || null,
           current_balance: String(data.get('current_balance') || '') || null,
           interest_rate: String(data.get('interest_rate') || '') || null,
+          interest_day_basis: Number(data.get('interest_day_basis') || 365) as 360 | 365,
+          interest_accrue_through_today: data.get('interest_accrue_through_today') === '1',
           maturity_date: String(data.get('maturity_date') || '') || null,
           notes: String(data.get('notes') || '') || null,
         },
@@ -960,6 +969,7 @@ function CommitmentsPage() {
     const accountId = String(data.get('account_id'));
     const amount = String(data.get('amount'));
     const paidAt = String(data.get('paid_at'));
+    const customInstallment = data.get('custom_installment') === 'true';
     const selectedAccount = accounts.data?.find((account) => account.id === accountId);
 
     if (selectedAccount?.type === 'credit_card') {
@@ -985,13 +995,13 @@ function CommitmentsPage() {
       return;
     }
 
-    const operationKey = `commitment:${commitment.commitmentId}:${commitment.id}:${accountId}:${amount}:${paidAt}`;
+    const operationKey = `commitment:${commitment.commitmentId}:${commitment.id}:${accountId}:${amount}:${paidAt}:${customInstallment}`;
     const idempotencyKey = paymentKeys[operationKey] ?? createUuid();
     setPaymentKeys((current) => ({ ...current, [operationKey]: idempotencyKey }));
     pay.mutate({
       id: commitment.commitmentId!,
       occurrenceId: commitment.id!,
-      input: { amount, account_id: accountId, paid_at: paidAt, idempotency_key: idempotencyKey },
+      input: { amount, account_id: accountId, paid_at: paidAt, idempotency_key: idempotencyKey, custom_installment: customInstallment },
     }, { onSuccess: () => form.reset() });
   }
 
@@ -1089,6 +1099,9 @@ function CommitmentsPage() {
             <Field label="Número de préstamo / referencia" required><Input name="reference_number" required maxLength={80} placeholder="Referencia de préstamo" /></Field>
             <Field label="Saldo actual del préstamo (DOP)" required><Input name="current_balance" type="number" min="0" step="0.01" required /></Field>
             <Field label="Tasa de interés anual (%)" required><Input name="interest_rate" type="number" min="0" max="100" step="0.001" required /></Field>
+            <Field label="Base de cálculo de interés" required><select name="interest_day_basis" defaultValue="365"><option value="365">Actual/365</option><option value="360">Actual/360</option></select></Field>
+            <label className="loan-interest-cutoff-toggle"><input type="checkbox" name="interest_accrue_through_today" value="1" defaultChecked /><span>Incluir el interés de hoy en el saldo</span></label>
+            <p className="form-help">Confirma con el banco si usa base de 360 o 365 días y cuándo aplica el interés diario.</p>
             <Field label="Fecha de vencimiento final" required><Input name="maturity_date" type="date" required /></Field>
             <Field label="Monto de la cuota (DOP)" required><Input name="amount" type="number" min="0.01" step="0.01" required /></Field>
             <Field label="Frecuencia de pago" required><select name="frequency" defaultValue="monthly"><option value="monthly">Mensual</option><option value="weekly">Semanal</option><option value="biweekly">Quincenal (cada 15 días)</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></Field>
@@ -1115,6 +1128,8 @@ function CommitmentsPage() {
         const linkedOccurrences = query.data.occurrences.filter((occurrence) => occurrence.commitmentId === item.id);
         const nextOccurrence = linkedOccurrences.find((occurrence) => occurrence.status !== 'Pagado') ?? linkedOccurrences[0];
         const remaining = nextOccurrence?.remainingAmount ?? item.amount;
+        const scheduledAmount = Number(remaining.replace(/[^\d.]/g, '')).toFixed(2);
+        const paymentAmount = nextOccurrence?.id ? paymentAmounts[nextOccurrence.id] ?? scheduledAmount : scheduledAmount;
         const paid = nextOccurrence?.status === 'Pagado' || remaining === 'RD$ 0.00';
         const coverage = financialPlan.data?.obligations.find((obligation) => obligation.name === item.name && obligation.due_date === (item.dueDateIso ?? toDateInputValue(item.dueDate)));
         return <Card className="payment-obligation-card" key={item.id ?? item.commitmentId ?? `${item.name}-${item.dueDate}`}>
@@ -1135,7 +1150,7 @@ function CommitmentsPage() {
                   <Field label="Límite aprobado (DOP)"><Input name="approved_credit_limit" type="number" min="0" step="0.01" defaultValue={item.approvedCreditLimit?.replace(/[^0-9.]/g, '') ?? ''} /></Field>
                   <Field label="Sobregiro autorizado (DOP)"><Input name="authorized_overdraft_limit" type="number" min="0" step="0.01" defaultValue={item.authorizedOverdraftLimit?.replace(/[^0-9.]/g, '') ?? ''} /></Field>
                 </>}
-                {item.type === 'loan' && <><Field label="Saldo pendiente (DOP)"><Input name="current_balance" type="number" min="0" step="0.01" defaultValue={item.currentBalance ? item.currentBalance.replace(/[^0-9.]/g, '') : ''} /></Field><Field label="Institución"><Input name="institution" defaultValue={item.institution ?? ''} /></Field><Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" defaultValue={item.interestRate ?? ''} /></Field></>}
+                {item.type === 'loan' && <><Field label="Saldo pendiente (DOP)"><Input name="current_balance" type="number" min="0" step="0.01" defaultValue={item.currentBalance ? item.currentBalance.replace(/[^0-9.]/g, '') : ''} /></Field><Field label="Institución"><Input name="institution" defaultValue={item.institution ?? ''} /></Field><Field label="Tasa anual (%)"><Input name="interest_rate" type="number" min="0" max="100" step="0.001" defaultValue={item.interestRate ?? ''} /></Field><Field label="Base de cálculo de interés" required><select name="interest_day_basis" defaultValue={String(item.interestDayBasis ?? 365)}><option value="365">Actual/365</option><option value="360">Actual/360</option></select></Field><label className="loan-interest-cutoff-toggle"><input type="checkbox" name="interest_accrue_through_today" value="1" defaultChecked={item.interestAccrueThroughToday ?? false} /><span>Incluir el interés de hoy en el saldo</span></label></>}
                 {item.type !== 'credit_card' && <>
                   <Field label="Monto (DOP)" required><Input name="amount" type="number" min="0.01" step="0.01" defaultValue={String(Number(item.amount.replace(/[^0-9.]/g, '')) || 0)} required /></Field>
                   <Field label="Frecuencia" required><select name="frequency" defaultValue={item.frequency ?? 'monthly'}><option value="monthly">Mensual</option><option value="once">Una sola vez</option><option value="weekly">Semanal</option><option value="biweekly">{item.type === 'loan' ? 'Quincenal (cada 15 días)' : 'Cada dos semanas'}</option><option value="quarterly">Trimestral</option><option value="yearly">Anual</option></select></Field>
@@ -1180,6 +1195,7 @@ function CommitmentsPage() {
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuotas aplicadas</Caption1><strong>{item.paymentsAppliedTotal ?? 'RD$ 0.00'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Ajuste de conciliación</Caption1><strong>{item.balanceAdjustment ?? 'RD$ 0.00'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Tasa anual</Caption1><strong>{item.contractConditions?.annual_interest_rate ? `${item.contractConditions.annual_interest_rate}%` : item.interestRate ? `${item.interestRate}%` : 'No registrada'}</strong></Card>
+                <Card className="content-card" style={{ padding: '10px' }}><Caption1>Base diaria</Caption1><strong>Actual/{item.interestDayBasis ?? 365} · {item.interestAccrueThroughToday ? 'Incluye hoy' : 'Hasta ayer'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Cuota fija</Caption1><strong className={financialAmountClass(item.amount, 'obligation')}>{item.amount}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Vencimiento final</Caption1><strong>{item.maturityDate ?? 'No registrado'}</strong></Card>
                 <Card className="content-card" style={{ padding: '10px' }}><Caption1>Plazo</Caption1><strong>{item.termMonths ?? item.contractConditions?.term_months ?? '—'} meses</strong></Card>
@@ -1200,8 +1216,12 @@ function CommitmentsPage() {
             <form className="debt-action-form" onSubmit={(event) => submitPayment(event, nextOccurrence)}>
               {item.type === 'credit_card'
                 ? <CreditCardPaymentFields card={item} />
-                : <Field label={item.type === 'loan' ? 'Monto a pagar (DOP; se permiten abonos)' : 'Monto a pagar (DOP)'} required><Input name="amount" type="number" min="0.01" step="0.01" max={item.type === 'loan' ? undefined : Number(remaining.replace(/[^\d.]/g, ''))} defaultValue={Number(remaining.replace(/[^\d.]/g, '')).toFixed(2)} required /></Field>}
-              <Field label="Pagar desde la cuenta" required><select name="account_id" required defaultValue=""><option value="" disabled>Seleccionar cuenta</option>{accounts.data.filter((account) => item.type === 'loan' || item.type === 'credit_card' ? account.type !== 'credit_card' : true).map((account) => <option key={account.id} value={account.id} disabled={account.type !== 'credit_card' && parseNumericBalance(account.balance) < Number(remaining.replace(/[^\d.]/g, ''))}>{account.name}{account.type === 'credit_card' ? ' (Tarjeta)' : ` (${account.balance})`}</option>)}</select></Field>
+                : <><Field label="Monto a pagar (DOP)" required><Input name="amount" type="number" min="0.01" step="0.01" max={item.type === 'loan' ? undefined : Number(remaining.replace(/[^\d.]/g, ''))} value={paymentAmount} onChange={(event) => {
+                  const value = event.currentTarget.value;
+                  const occurrenceId = nextOccurrence?.id;
+                  if (occurrenceId) setPaymentAmounts((current) => ({ ...current, [occurrenceId]: value }));
+                }} required /></Field>{item.type === 'loan' && <label className="custom-installment-toggle"><input type="checkbox" name="custom_installment" value="true" /><span>Cuota personalizada para este vencimiento</span></label>}</>}
+              <Field label="Pagar desde la cuenta" required><select name="account_id" required defaultValue=""><option value="" disabled>Seleccionar cuenta</option>{accounts.data.filter((account) => item.type === 'loan' || item.type === 'credit_card' ? account.type !== 'credit_card' : true).map((account) => <option key={account.id} value={account.id} disabled={account.type !== 'credit_card' && parseNumericBalance(account.balance) < Number(paymentAmount)}>{account.name}{account.type === 'credit_card' ? ' (Tarjeta)' : ` (${account.balance})`}</option>)}</select></Field>
               <Field label="Fecha de pago" required><Input name="paid_at" type="date" defaultValue={today} required /></Field>
               <Button type="submit" appearance="primary" disabled={pay.isPending}>{pay.isPending ? 'Procesando pago…' : item.type === 'credit_card' ? 'Pagar Tarjeta' : 'Registrar pago'}</Button>
             </form>

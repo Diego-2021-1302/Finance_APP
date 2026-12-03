@@ -91,6 +91,141 @@ class LoanDailyInterestTest extends TestCase
         }
     }
 
+    public function test_custom_loan_installment_marks_the_occurrence_paid_without_changing_future_installments(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-01-03 12:00:00'));
+
+        try {
+            $user = User::factory()->create();
+            $token = $user->createToken('test-token')->plainTextToken;
+            $account = Account::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Cuenta corriente',
+                'type' => 'checking',
+                'currency' => 'DOP',
+                'is_active' => true,
+            ]);
+            $loan = Commitment::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Préstamo personal',
+                'type' => 'loan',
+                'amount' => '500.00',
+                'frequency' => 'monthly',
+                'next_due_date' => '2026-01-15',
+                'opening_balance' => '10000.00',
+                'current_balance' => '10000.00',
+                'interest_rate' => '0.000',
+                'maturity_date' => '2027-01-15',
+                'is_active' => true,
+            ]);
+            $occurrence = CommitmentOccurrence::query()->create([
+                'user_id' => $user->id,
+                'commitment_id' => $loan->id,
+                'amount_due' => '500.00',
+                'due_date' => '2026-01-15',
+                'status' => 'scheduled',
+            ]);
+
+            $this->withToken($token)->postJson("/api/v1/commitments/{$loan->id}/occurrences/{$occurrence->id}/payments", [
+                'account_id' => $account->id,
+                'amount' => '350.00',
+                'paid_at' => now()->toDateTimeString(),
+                'idempotency_key' => (string) Str::uuid(),
+                'custom_installment' => true,
+            ])->assertCreated()->assertJsonPath('remaining_due', '0.00');
+
+            $this->assertSame('paid', $occurrence->fresh()->status);
+            $this->assertSame('350.00', $occurrence->fresh()->amount_due);
+            $this->assertSame('9650.00', $loan->fresh()->current_balance);
+            $this->assertSame('500.00', $loan->fresh()->amount);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_360_day_basis_capitalizes_qik_daily_interest_to_the_bank_balance(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-03 12:00:00'));
+
+        try {
+            $user = User::factory()->create();
+            $loan = Commitment::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Prestamo Qik',
+                'type' => 'loan',
+                'amount' => '1731.38',
+                'frequency' => 'monthly',
+                'next_due_date' => '2026-12-02',
+                'opening_balance' => '23934.48',
+                'current_balance' => '23934.48',
+                'interest_rate' => '31.450',
+                'interest_day_basis' => 360,
+                'interest_accrue_through_today' => true,
+                'loan_baseline_on' => '2026-12-01',
+                'last_interest_accrued_on' => '2026-12-02',
+                'maturity_date' => '2027-12-02',
+                'is_active' => true,
+            ]);
+            $loan->forceFill(['created_at' => Carbon::parse('2026-12-01 00:00:00')])->saveQuietly();
+
+            app(\App\Services\LoanInterestAccrualService::class)
+                ->accrueCommitmentThrough($loan->id, Carbon::parse('2026-12-03'));
+
+            $cut = app(\App\Services\InterestCutService::class)->calculate($user->id, '2026-12-03');
+            $qikCut = collect($cut['items'])->firstWhere('name', 'Prestamo Qik');
+
+            $this->assertSame('23955.39', $loan->fresh()->current_balance);
+            $this->assertSame('2026-12-03', $loan->fresh()->last_interest_accrued_on->toDateString());
+            $this->assertSame('41.82', $qikCut['financing_interest']);
+            $this->assertDatabaseHas('loan_interest_accruals', [
+                'loanable_type' => Commitment::class,
+                'loanable_id' => $loan->id,
+                'accrued_on' => '2026-12-03',
+                'principal_base' => '23934.48',
+                'annual_rate' => '31.450',
+                'capitalized_amount' => '20.91',
+            ]);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
+    public function test_popular_365_day_basis_accrues_only_the_day_after_its_recorded_balance_date(): void
+    {
+        Carbon::setTestNow(Carbon::parse('2026-12-03 12:00:00'));
+
+        try {
+            $user = User::factory()->create();
+            $loan = Commitment::query()->create([
+                'user_id' => $user->id,
+                'name' => 'Prestamo Popular',
+                'type' => 'loan',
+                'amount' => '2000.86',
+                'frequency' => 'monthly',
+                'next_due_date' => '2026-12-15',
+                'opening_balance' => '31475.66',
+                'current_balance' => '31475.66',
+                'interest_rate' => '24.500',
+                'interest_day_basis' => 365,
+                'interest_accrue_through_today' => true,
+                'maturity_date' => '2027-12-15',
+                'is_active' => true,
+            ]);
+            $loan->forceFill(['created_at' => Carbon::parse('2026-12-02 21:14:00')])->saveQuietly();
+
+            app(\App\Services\LoanInterestAccrualService::class)
+                ->accrueCommitmentThrough($loan->id, Carbon::parse('2026-12-03'));
+            $cut = app(\App\Services\InterestCutService::class)->calculate($user->id, '2026-12-03');
+            $popularCut = collect($cut['items'])->firstWhere('name', 'Prestamo Popular');
+
+            $this->assertSame('31496.79', $loan->fresh()->current_balance);
+            $this->assertSame('21.13', $popularCut['financing_interest']);
+            $this->assertSame('365', (string) $popularCut['day_count_basis']);
+        } finally {
+            Carbon::setTestNow();
+        }
+    }
+
     public function test_independent_loan_rate_is_saved_and_daily_interest_updates_its_balance(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-01-03 12:00:00'));

@@ -15,12 +15,12 @@ class AccrueLoanInterest extends Command
     {
         $through = $this->option('through')
             ? Carbon::parse($this->option('through'))->startOfDay()
-            : now()->copy()->subDay()->startOfDay();
+            : null;
         $result = $interest->accrueThrough($through);
 
         $this->info(sprintf(
-            'Loan interest accrued through %s (%d standalone debt days, %d commitment days).',
-            $through->toDateString(),
+            'Loan interest processed through configured cutoffs (latest %s; %d standalone debt days, %d commitment days).',
+            ($through ?? now()->startOfDay())->toDateString(),
             $result['debt_days'],
             $result['commitment_days'],
         ));

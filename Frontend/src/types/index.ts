@@ -148,6 +148,8 @@ export interface CommitmentRecord {
   statementDay?: number | null;
   paymentGraceDays?: number | null;
   interestRate?: string | null;
+  interestDayBasis?: 360 | 365;
+  interestAccrueThroughToday?: boolean;
   category?: string | null;
   maturityDate?: string | null;
   notes?: string | null;
@@ -180,6 +182,7 @@ export interface CommitmentRecord {
   amortizationType?: string | null;
   contractConditions?: {
     annual_interest_rate?: string;
+    day_count_basis?: number;
     amortization_type?: string;
     term_months?: number;
     source?: Record<string, unknown>;

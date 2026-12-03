@@ -83,7 +83,7 @@ class InterestCutTest extends TestCase
                 'due_date' => '2026-11-15',
             ]);
 
-            Commitment::query()->create([
+            $loan = Commitment::query()->create([
                 'user_id' => $user->id,
                 'name' => 'Préstamo personal',
                 'type' => 'loan',
@@ -94,6 +94,7 @@ class InterestCutTest extends TestCase
                 'current_balance' => '2000.00',
                 'interest_rate' => '24.333',
             ]);
+            $loan->forceFill(['created_at' => Carbon::parse('2026-11-15 00:00:00')])->saveQuietly();
 
             $this->movement($user->id, $cardDebt->id, 'opening_balance', '1000.00', '2026-11-16 00:00:00');
             $this->movement($user->id, $cardDebt->id, 'payment', '-500.00', '2026-11-18 10:00:00');

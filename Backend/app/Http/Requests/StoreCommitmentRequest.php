@@ -89,6 +89,8 @@ class StoreCommitmentRequest extends FormRequest
             'institution' => [Rule::requiredIf($requiresLoanDetails), 'nullable', 'string', 'max:160'],
             'current_balance' => [Rule::requiredIf($requiresLoanDetails), 'nullable', 'numeric', 'min:0'],
             'interest_rate' => [Rule::requiredIf($requiresLoanDetails), 'nullable', 'numeric', 'min:0', 'max:100'],
+            'interest_day_basis' => ['nullable', 'integer', 'in:360,365'],
+            'interest_accrue_through_today' => ['nullable', 'boolean'],
             'category' => [
                 Rule::requiredIf(in_array($type, ['utility', 'subscription', 'insurance'], true)),
                 'nullable',

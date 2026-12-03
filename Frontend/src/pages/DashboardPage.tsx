@@ -17,7 +17,7 @@ function localDateInputValue(): string {
   return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')}`;
 }
 
-type DashboardPaymentMode = 'total' | 'statement' | 'minimum' | 'custom' | 'scheduled';
+type DashboardPaymentMode = 'total' | 'statement' | 'minimum' | 'custom' | 'scheduled' | 'custom_installment';
 
 const obligationTypeLabels: Record<string, string> = {
   credit_card: 'Tarjeta de crédito',
@@ -85,7 +85,7 @@ export function DashboardPage() {
   const pay = useMutation({
     mutationFn: ({ obligation, input }: {
       obligation: FinancialPlan['obligations'][number];
-      input: { amount: string; account_id: string; paid_at: string; idempotency_key: string; payment_type?: 'total' | 'statement' | 'minimum' | 'custom' };
+      input: { amount: string; account_id: string; paid_at: string; idempotency_key: string; payment_type?: 'total' | 'statement' | 'minimum' | 'custom'; custom_installment?: boolean };
     }) => {
       if (obligation.commitment_id !== null && obligation.occurrence_id !== null) {
         return api.recordCommitmentPayment(String(obligation.commitment_id), String(obligation.occurrence_id), {
@@ -93,6 +93,7 @@ export function DashboardPage() {
           account_id: input.account_id,
           paid_at: input.paid_at,
           idempotency_key: input.idempotency_key,
+          custom_installment: input.custom_installment,
         }).then(() => undefined);
       }
       if (obligation.debt_id !== null) {
@@ -380,7 +381,8 @@ export function DashboardPage() {
                       account_id: String(formData.get('account_id') || ''),
                       paid_at: String(formData.get('paid_at') || localDateInputValue()),
                       idempotency_key: createUuid(),
-                      payment_type: isStandaloneCard && paymentMode !== 'custom' && paymentMode !== 'scheduled' ? paymentMode : 'custom',
+                      payment_type: isStandaloneCard && paymentMode !== 'custom' && paymentMode !== 'scheduled' && paymentMode !== 'custom_installment' ? paymentMode : 'custom',
+                      custom_installment: paymentMode === 'custom_installment',
                     },
                   });
                 }}>
@@ -392,11 +394,15 @@ export function DashboardPage() {
                       <option value="custom">Otro monto</option>
                     </> : <>
                       <option value="scheduled">{scheduledOptionLabel}</option>
+                      {payment.type === 'loan' && !isStandaloneDebt && <option value="custom_installment">Cuota personalizada</option>}
                       <option value="custom">{customOptionLabel}</option>
                     </>}
                   </select></Field>
-                  <Field label={fixedAmount !== null ? 'Monto seleccionado (DOP)' : isStandaloneCard ? 'Otro monto (DOP)' : 'Monto a pagar (DOP)'} required>
-                    <Input name="amount" type="number" min="0.01" step="0.01" max={fixedAmount ?? customAmountMax} value={visibleAmount} readOnly={fixedAmount !== null} onChange={(event) => setPaymentAmounts((current) => ({ ...current, [obligationId]: event.currentTarget.value }))} required />
+                  <Field label={fixedAmount !== null ? 'Monto seleccionado (DOP)' : paymentMode === 'custom_installment' ? 'Monto de la cuota (DOP)' : isStandaloneCard ? 'Otro monto (DOP)' : 'Monto a pagar (DOP)'} required>
+                    <Input name="amount" type="number" min="0.01" step="0.01" max={fixedAmount ?? customAmountMax} value={visibleAmount} readOnly={fixedAmount !== null} onChange={(event) => {
+                      const value = event.currentTarget.value;
+                      setPaymentAmounts((current) => ({ ...current, [obligationId]: value }));
+                    }} required />
                   </Field>
                   <Field label="Pagar desde la cuenta" required><select name="account_id" required defaultValue="" disabled={accounts.isPending || paymentAccounts.length === 0}><option value="" disabled>{accounts.isPending ? 'Cargando cuentas…' : 'Seleccionar cuenta'}</option>{paymentAccounts.map((account) => <option key={account.id} value={account.id}>{account.name} ({account.balance})</option>)}</select></Field>
                   <Field label="Fecha de pago" required><Input name="paid_at" type="date" max={localDateInputValue()} defaultValue={localDateInputValue()} required /></Field>

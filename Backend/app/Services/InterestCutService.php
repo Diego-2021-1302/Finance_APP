@@ -174,6 +174,7 @@ class InterestCutService
             $balanceEvents = $balanceEvents->sortBy(fn ($movement) => $movement->occurred_at->getTimestamp())->values();
             $balances = $this->dailyBalances($balance, $balanceEvents, $start, $through);
             $product = $commitment ?? $debt;
+            $dayBasis = 365;
             if ($kind === 'credit_card') {
                 $manualCharges = $movements->filter(fn (DebtBalanceMovement $movement) =>
                     $movement->charge_type !== null
@@ -219,8 +220,9 @@ class InterestCutService
             } else {
                 $conditions = $this->products->resolveApplicableConditions($product, $through->toDateString());
                 $annualRate = (string) ($conditions['annual_interest_rate'] ?? '0.000');
+                $dayBasis = (int) ($conditions['day_count_basis'] ?? 365);
                 $rateMissing = $product->interest_rate === null && !($conditions['is_promotional'] ?? false);
-                $dailyRate = bcdiv(bcdiv($annualRate, '100', 12), '365', 12);
+                $dailyRate = bcdiv(bcdiv($annualRate, '100', 12), (string) $dayBasis, 12);
                 $financingBalances = [
                     'daily' => $balances['daily'],
                     'balance' => $balances['balance'],
@@ -229,7 +231,7 @@ class InterestCutService
                     'status' => 'accruing',
                     'statement_balance' => null,
                     'financing_starts_on' => null,
-                    'detail' => sprintf('Saldo pendiente × tasa anual de %s%% ÷ 365 durante los días del corte.', $annualRate),
+                    'detail' => sprintf('Saldo pendiente × tasa anual de %s%% ÷ %d durante los días del corte.', $annualRate, $dayBasis),
                 ];
                 $accruedInterestRaw = '0.000000000000';
                 foreach ($financingBalances['daily'] as $dayBalance) {
@@ -241,10 +243,25 @@ class InterestCutService
                         );
                     }
                 }
-                if ($loanAccruals->isNotEmpty()) {
-                    $accruedInterestRaw = '0.000000000000';
-                    foreach ($loanAccruals as $accrual) {
-                        $accruedInterestRaw = bcadd($accruedInterestRaw, (string) $accrual->interest_amount, 12);
+                $accrualsByDay = $loanAccruals->groupBy(fn (LoanInterestAccrual $accrual) => $accrual->accrued_on->toDateString());
+                $accruedInterestRaw = '0.000000000000';
+                $interestStartsOn = Carbon::parse($product->loan_baseline_on ?? $product->created_at)
+                    ->startOfDay()
+                    ->addDay()
+                    ->toDateString();
+                foreach ($financingBalances['daily'] as $dayBalance) {
+                    if ($dayBalance['date'] < $interestStartsOn) continue;
+                    $actualAccruals = $accrualsByDay->get($dayBalance['date'], collect());
+                    if ($actualAccruals->isNotEmpty()) {
+                        foreach ($actualAccruals as $actualAccrual) {
+                            $accruedInterestRaw = bcadd($accruedInterestRaw, (string) $actualAccrual->interest_amount, 12);
+                        }
+                    } elseif (bccomp($dayBalance['balance'], '0.00', 2) > 0) {
+                        $accruedInterestRaw = bcadd(
+                            $accruedInterestRaw,
+                            bcmul($dayBalance['balance'], $dailyRate, 12),
+                            12,
+                        );
                     }
                 }
                 $accruedInterest = $this->roundMoney($accruedInterestRaw);
@@ -273,6 +290,7 @@ class InterestCutService
                 'financing_starts_on' => $financingBalances['financing_starts_on'],
                 'financing_status' => $financingBalances['status'],
                 'annual_rate' => $annualRate,
+                'day_count_basis' => $kind === 'loan' ? $dayBasis : null,
                 'rate_source' => $rateSource,
                 'daily_interest_rate' => bcmul($dailyRate, '100', 8),
                 'financing_interest' => $accruedInterest,
@@ -428,8 +446,10 @@ class InterestCutService
 
     private function dailyBalances(string $currentBalance, Collection $movements, Carbon $start, Carbon $through): array
     {
+        $throughDate = $through->toDateString();
         $periodMovements = $movements->filter(fn ($movement) =>
-            $movement->occurred_at->gte($start) && $movement->occurred_at->lte($through)
+            $movement->occurred_at->toDateString() >= $start->toDateString()
+            && $movement->occurred_at->toDateString() <= $throughDate
         )->values();
 
         if ($periodMovements->isEmpty()) {
@@ -449,7 +469,7 @@ class InterestCutService
         $index = 0;
         $daily = [];
         for ($day = $start->copy(); $day->lte($through); $day->addDay()) {
-            $endOfDay = $day->copy()->endOfDay()->min($through);
+            $endOfDay = $day->copy()->endOfDay();
             while ($index < $periodMovements->count() && $periodMovements[$index]->occurred_at->lte($endOfDay)) {
                 $balance = bcadd($balance, (string) $periodMovements[$index]->delta, 2);
                 $index++;

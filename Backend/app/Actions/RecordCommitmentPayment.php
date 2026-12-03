@@ -41,13 +41,21 @@ class RecordCommitmentPayment
 
             $account = Account::query()->where('user_id', $user->id)->whereKey($input['account_id'])->lockForUpdate()->firstOrFail();
             $commitment = Commitment::query()->where('user_id', $user->id)->whereKey($occurrence->commitment_id)->lockForUpdate()->firstOrFail();
-            $remaining = $this->remainingDue($occurrence);
             $isAmortized = $commitment->type === 'loan';
 
             if ($isAmortized) {
-                $this->loanInterestAccruals->accrueCommitmentThrough($commitment->id, now()->copy()->subDay());
+                $through = $commitment->interest_accrue_through_today
+                    ? now()->startOfDay()
+                    : now()->copy()->subDay()->startOfDay();
+                $this->loanInterestAccruals->accrueCommitmentThrough($commitment->id, $through);
                 $commitment->refresh();
             }
+
+            if ($isAmortized && ($input['custom_installment'] ?? false)) {
+                $alreadyPaid = bcsub((string) $occurrence->amount_due, $this->remainingDue($occurrence), 2);
+                $occurrence->update(['amount_due' => bcadd($alreadyPaid, (string) $input['amount'], 2)]);
+            }
+            $remaining = $this->remainingDue($occurrence);
 
             if ($account->type === 'credit_card' && in_array($commitment->type, ['loan', 'credit_card'], true)) {
                 throw ValidationException::withMessages([

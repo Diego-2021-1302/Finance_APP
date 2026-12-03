@@ -52,6 +52,7 @@ class FinancialProductEngine
 
         return [
             'annual_interest_rate' => $resolvedRate,
+            'day_count_basis' => (int) ($entity->interest_day_basis ?? 365),
             'is_promotional' => $isPromoActive,
             'cash_advance_interest_rate' => $resolvedAdvanceRate,
             'moratorium_interest_rate' => $resolvedMoraRate,

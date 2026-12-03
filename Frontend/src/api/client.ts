@@ -42,6 +42,8 @@ type CommitmentResponse = {
   statement_day?: number | null;
   payment_grace_days?: number | null;
   interest_rate?: string | null;
+  interest_day_basis?: number;
+  interest_accrue_through_today?: boolean;
   category?: string | null;
   maturity_date?: string | null;
   notes?: string | null;
@@ -71,6 +73,7 @@ type CommitmentResponse = {
   amortization_type?: string | null;
   contract_conditions?: {
     annual_interest_rate?: string;
+    day_count_basis?: number;
     amortization_type?: string;
     term_months?: number;
     source?: Record<string, unknown>;
@@ -576,6 +579,8 @@ export const liveClient: ApiClient = {
       statementDay: item.statement_day ?? null,
       paymentGraceDays: item.payment_grace_days ?? null,
       interestRate: item.interest_rate,
+      interestDayBasis: item.interest_day_basis === 360 ? 360 : 365,
+      interestAccrueThroughToday: item.interest_accrue_through_today ?? false,
       category: item.category,
       maturityDate: item.maturity_date ? displayDate(item.maturity_date) : null,
       notes: item.notes,
@@ -636,6 +641,8 @@ export const liveClient: ApiClient = {
       currentBalance: result.data.current_balance == null ? null : toMoney(result.data.current_balance),
       cardPaymentMode: result.data.card_payment_mode ?? input.card_payment_mode ?? 'statement',
       interestRate: result.data.interest_rate,
+      interestDayBasis: result.data.interest_day_basis === 360 ? 360 : 365,
+      interestAccrueThroughToday: result.data.interest_accrue_through_today ?? false,
       category: result.data.category,
       maturityDate: result.data.maturity_date ? displayDate(result.data.maturity_date) : null,
       notes: result.data.notes,
@@ -667,6 +674,8 @@ export const liveClient: ApiClient = {
       currentBalance: result.data.current_balance == null ? null : toMoney(result.data.current_balance),
       cardPaymentMode: result.data.card_payment_mode ?? input.card_payment_mode ?? 'statement',
       interestRate: result.data.interest_rate,
+      interestDayBasis: result.data.interest_day_basis === 360 ? 360 : 365,
+      interestAccrueThroughToday: result.data.interest_accrue_through_today ?? false,
       category: result.data.category,
       maturityDate: result.data.maturity_date ? displayDate(result.data.maturity_date) : null,
       notes: result.data.notes,

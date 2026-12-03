@@ -14,6 +14,7 @@ class StoreCommitmentPaymentRequest extends FormRequest
             'account_id' => ['required', 'integer', 'min:1'],
             'paid_at' => ['required', 'date'],
             'idempotency_key' => ['required', 'uuid'],
+            'custom_installment' => ['sometimes', 'boolean'],
         ];
     }
 }

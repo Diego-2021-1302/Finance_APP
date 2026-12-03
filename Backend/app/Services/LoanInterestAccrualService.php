@@ -16,6 +16,7 @@ class LoanInterestAccrualService
 
     public function accrueThrough(?Carbon $through = null): array
     {
+        $explicitThrough = $through !== null;
         $through = ($through ?? now()->copy()->subDay())->startOfDay();
         $debtDays = 0;
         $commitmentDays = 0;
@@ -28,9 +29,12 @@ class LoanInterestAccrualService
 
         Commitment::query()->where('type', 'loan')
             ->where(fn ($query) => $query->where('current_balance', '>', 0)->orWhere('opening_balance', '>', 0))
-            ->chunkById(100, function ($commitments) use ($through, &$commitmentDays) {
+            ->chunkById(100, function ($commitments) use ($through, $explicitThrough, &$commitmentDays) {
                 foreach ($commitments as $commitment) {
-                    $commitmentDays += $this->accrueCommitmentThrough((int) $commitment->id, $through);
+                    $commitmentThrough = !$explicitThrough && $commitment->interest_accrue_through_today
+                        ? now()->startOfDay()
+                        : $through;
+                    $commitmentDays += $this->accrueCommitmentThrough((int) $commitment->id, $commitmentThrough);
                 }
             });
 
@@ -127,7 +131,8 @@ class LoanInterestAccrualService
 
             $conditions = $this->products->resolveApplicableConditions($loan, $day->toDateString());
             $annualRate = (string) ($conditions['annual_interest_rate'] ?? '0.000');
-            $dailyRate = bcdiv($annualRate, '36500', 12);
+            $dayBasis = (int) ($conditions['day_count_basis'] ?? 365);
+            $dailyRate = bcdiv($annualRate, (string) ($dayBasis * 100), 12);
             $dailyInterest = bcmul($balance, $dailyRate, 12);
             $rawAccrued = bcadd($rawAccrued, $dailyInterest, 12);
             $targetCapitalized = $this->roundMoney($rawAccrued);

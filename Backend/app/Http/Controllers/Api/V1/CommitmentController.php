@@ -47,6 +47,8 @@ class CommitmentController extends Controller
             $data['next_due_date'] = $cycle['next_due']->toDateString();
         } elseif (in_array($data['type'] ?? 'other', ['loan'], true)) {
             $data['opening_balance'] = $data['current_balance'];
+            $data['interest_day_basis'] ??= 365;
+            $data['interest_accrue_through_today'] ??= true;
         }
 
         $commitment = DB::transaction(function () use ($user, $data, $minimumPayment, $balanceLedger) {
@@ -279,9 +281,12 @@ class CommitmentController extends Controller
     ): JsonResponse
     {
         $userId = $request->user()->id;
+        Commitment::query()->where('user_id', $userId)->where('type', 'loan')->get()
+            ->each(fn (Commitment $loan) => $loanInterestAccruals->accrueCommitmentThrough(
+                (int) $loan->id,
+                $loan->interest_accrue_through_today ? now()->startOfDay() : now()->copy()->subDay()->startOfDay(),
+            ));
         $through = now()->copy()->subDay();
-        Commitment::query()->where('user_id', $userId)->where('type', 'loan')->pluck('id')
-            ->each(fn ($id) => $loanInterestAccruals->accrueCommitmentThrough((int) $id, $through));
         \App\Models\Debt::query()->where('user_id', $userId)->where('kind', 'loan')->whereNull('commitment_id')->pluck('id')
             ->each(fn ($id) => $loanInterestAccruals->accrueDebtThrough((int) $id, $through));
         $status = $request->string('status')->toString() ?: 'active';
@@ -502,7 +507,7 @@ class CommitmentController extends Controller
         ]);
     }
 
-    public function update(Request $request, int $commitment): JsonResponse
+    public function update(Request $request, int $commitment, \App\Services\LoanInterestAccrualService $loanInterestAccruals): JsonResponse
     {
         $record = Commitment::query()->where('user_id', $request->user()->id)->whereKey($commitment)->firstOrFail();
         $type = $request->input('type');
@@ -664,8 +669,15 @@ class CommitmentController extends Controller
                 'maturity_date' => ['nullable', 'date'],
                 'current_balance' => ['nullable', 'numeric', 'min:0'],
                 'interest_rate' => ['nullable', 'numeric', 'min:0', 'max:100'],
+                'interest_day_basis' => ['nullable', 'integer', 'in:360,365'],
+                'interest_accrue_through_today' => ['nullable', 'boolean'],
                 'notes' => ['nullable', 'string', 'max:2000'],
             ]);
+
+            if ($validated['type'] === 'loan') {
+                $loanInterestAccruals->accrueCommitmentThrough($record->id, now()->copy()->subDay()->startOfDay());
+                $record->refresh();
+            }
 
             $scheduleChanged = $record->frequency !== $validated['frequency']
                 || $record->next_due_date?->toDateString() !== $validated['next_due_date']
@@ -673,7 +685,6 @@ class CommitmentController extends Controller
 
             DB::transaction(function () use ($record, $validated, $scheduleChanged) {
                 if ($validated['type'] === 'loan') {
-                    $validated['last_interest_accrued_on'] = now()->toDateString();
                     $validated['maturity_date'] = $validated['maturity_date'] ?? $record->maturity_date?->toDateString();
                 }
                 $record->update($validated);
@@ -709,6 +720,10 @@ class CommitmentController extends Controller
                         'amount_due' => $validated['amount'],
                     ]);
             });
+
+            if ($record->interest_accrue_through_today) {
+                $loanInterestAccruals->accrueCommitmentThrough($record->id, now()->startOfDay());
+            }
         }
 
         return response()->json(['data' => $this->serializeCommitment($record->refresh())]);
@@ -832,6 +847,8 @@ class CommitmentController extends Controller
             'payments_applied_total' => $paymentsApplied,
             'balance_adjustment' => $balanceAdjustment,
             'interest_rate' => $item->type === 'credit_card' ? null : $item->interest_rate,
+            'interest_day_basis' => (int) ($item->interest_day_basis ?? 365),
+            'interest_accrue_through_today' => (bool) $item->interest_accrue_through_today,
             'statement_day' => $item->statement_day,
             'payment_grace_days' => $item->payment_grace_days,
             'statement_balance' => $item->statement_balance,

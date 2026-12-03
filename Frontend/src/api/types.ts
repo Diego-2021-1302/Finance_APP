@@ -40,6 +40,8 @@ export interface ApiClient {
     statement_day?: number | null;
     payment_grace_days?: number | null;
     interest_rate?: string | null;
+    interest_day_basis?: 360 | 365;
+    interest_accrue_through_today?: boolean;
     category?: string | null;
     maturity_date?: string | null;
     notes?: string | null;
@@ -76,6 +78,8 @@ export interface ApiClient {
     statement_day?: number | null;
     payment_grace_days?: number | null;
     interest_rate?: string | null;
+    interest_day_basis?: 360 | 365;
+    interest_accrue_through_today?: boolean;
     category?: string | null;
     maturity_date?: string | null;
     notes?: string | null;
@@ -99,7 +103,7 @@ export interface ApiClient {
   }): Promise<CommitmentRecord>;
   deleteCommitment(commitmentId: string): Promise<{ id: string; deleted: boolean }>;
   archiveCommitment(commitmentId: string): Promise<CommitmentRecord>;
-  recordCommitmentPayment(commitmentId: string, occurrenceId: string, input: { amount: string; account_id: string; paid_at: string; idempotency_key: string }): Promise<{ amount: string; remaining_due: string }>;
+  recordCommitmentPayment(commitmentId: string, occurrenceId: string, input: { amount: string; account_id: string; paid_at: string; idempotency_key: string; custom_installment?: boolean }): Promise<{ amount: string; remaining_due: string }>;
   reversePayment(paymentId: string, input: { reason: string; idempotency_key: string }): Promise<{ reversed: boolean; reason: string }>;
   listAccounts(): Promise<AccountRecord[]>;
   createFinancialAccount(input: { name: string; institution: string; type: string; currency: string; opening_balance: string; interest_type?: string | null; interest_rate?: string | null; interest_frequency?: string | null; interest_options?: string[] }): Promise<AccountRecord>;
