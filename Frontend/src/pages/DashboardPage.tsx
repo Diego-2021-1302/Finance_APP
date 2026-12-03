@@ -115,10 +115,6 @@ export function DashboardPage() {
   const nextPayments = [...data.obligations].sort((first, second) => first.due_date.localeCompare(second.due_date));
   const pendingTotalMinor = sumDecimals(nextPayments.map((obligation) => obligation.amount_pending ?? obligation.amount_due));
   const pendingTotal = pendingTotalMinor === null ? null : minorToDecimal(pendingTotalMinor);
-  const pendingExpensesMinor = sumDecimals(nextPayments
-    .filter((obligation) => ['utility', 'rent', 'subscription', 'insurance', 'other'].includes(obligation.type))
-    .map((obligation) => obligation.amount_pending ?? obligation.amount_due));
-  const pendingExpenses = pendingExpensesMinor === null ? null : minorToDecimal(pendingExpensesMinor);
   const debtPayPeriods = (debtPayPeriodHistory.data?.periods ?? []).map((period) => ({
     ...period,
     label: formatDate(period.date),
@@ -179,9 +175,9 @@ export function DashboardPage() {
           <div className={`money-primary-value ${financialAmountClass(data.free_after_plan, 'available')}`}>{formatMoney(data.free_after_plan, 'DOP')}</div>
           <div className="money-primary-caption">Puedes utilizarlo sin afectar los pagos proyectados.</div>
           <div className="money-primary-grid">
-            <div><Caption1>Saldo real</Caption1><strong className={financialAmountClass(data.account_balance, 'available')}>{formatMoney(data.account_balance, 'DOP')}</strong></div>
-            <div><Caption1>Restante previsto</Caption1><strong className={financialAmountClass(data.projection.ending_balance, 'signed')}>{formatMoney(data.projection.ending_balance, 'DOP')}</strong></div>
-            <div><Caption1>Gastos pendientes</Caption1><strong className={financialAmountClass(pendingExpenses, 'expense')}>{formatMoney(pendingExpenses, 'DOP')}</strong></div>
+            <div className="money-primary-balance"><Caption1>Saldo real</Caption1><strong className={financialAmountClass(data.account_balance, 'available')}>{formatMoney(data.account_balance, 'DOP')}</strong></div>
+            <div className="money-primary-expenses"><Caption1>Gastos pendientes</Caption1><strong className={financialAmountClass(pendingTotal, 'obligation')}>{formatMoney(pendingTotal, 'DOP')}</strong></div>
+            <div className="money-primary-remaining"><Caption1>Restante previsto</Caption1><strong className={financialAmountClass(data.projection.ending_balance, 'signed')}>{formatMoney(data.projection.ending_balance, 'DOP')}</strong></div>
           </div>
       </Card>
 

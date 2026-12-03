@@ -191,6 +191,8 @@ a { color: inherit; text-decoration: none; }
 .money-primary-caption { color: var(--muted); font-size: 12px; }
 .money-primary-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; margin-top: 22px; padding-top: 14px; border-top: 1px solid var(--border); }
 .money-primary-grid > div { display: grid; grid-template-rows: minmax(28px, auto) auto; align-content: start; gap: 4px; min-width: 0; }
+.money-primary-expenses { justify-items: center; text-align: center; }
+.money-primary-remaining { justify-items: end; text-align: right; }
 .money-primary-grid [class*="caption"] { color: var(--muted); line-height: 1.25; }
 .money-primary-grid strong { color: var(--text); font-size: 14px; line-height: 1.25; font-variant-numeric: tabular-nums; white-space: nowrap; }
 .dashboard-modern .period-debt-card, .dashboard-modern .payments-card, .dashboard-modern .secondary-summary-card { min-height: 170px; padding: 18px !important; border: 1px solid var(--color-border) !important; border-radius: 12px !important; background: var(--color-surface) !important; box-shadow: var(--card-shadow) !important; backdrop-filter: none !important; }
@@ -283,18 +285,20 @@ a { color: inherit; text-decoration: none; }
   .interest-summary-breakdown { grid-column: 1; }
   .interest-summary-link { grid-column: 2; grid-row: 2; }
   .money-primary-card { min-height: 205px; padding: 18px !important; }
-  .money-primary-grid { grid-template-columns: 1fr 1fr; }
+  .money-primary-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'balance' 'expenses' 'remaining'; gap: 12px; }
+  .money-primary-balance { grid-area: balance; }
+  .money-primary-expenses { grid-area: expenses; justify-items: start; text-align: left; }
+  .money-primary-remaining { grid-area: remaining; justify-items: start; text-align: left; }
   .dashboard-summary-grid { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 420px) {
   .dashboard-modern { gap: 10px; }
   .money-primary-value { font-size: 32px; }
-  .money-primary-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
-  .money-primary-grid > div { grid-template-rows: minmax(30px, auto) auto; }
-  .money-primary-grid [class*="caption"] { font-size: 10px; }
-  .money-primary-grid strong { font-size: 12px; }
-  .money-primary-grid > div:last-child { grid-column: auto; }
+  .money-primary-grid { grid-template-columns: minmax(0, 1fr); grid-template-areas: 'balance' 'expenses' 'remaining'; gap: 12px; }
+  .money-primary-grid > div { grid-template-rows: minmax(24px, auto) auto; }
+  .money-primary-grid [class*="caption"] { font-size: 12px; }
+  .money-primary-grid strong { font-size: 14px; }
   .dashboard-payment-row { grid-template-columns: 48px minmax(0, 1fr) auto; gap: 8px; }
   .dashboard-payment-copy { grid-column: 2 / 4; }
   .dashboard-payment-row .payment-amount { grid-column: 2; justify-self: start; }
