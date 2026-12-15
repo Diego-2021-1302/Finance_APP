@@ -22,11 +22,11 @@ export default defineConfig({
   server: {
     host: '0.0.0.0',
     allowedHosts: true,
-    port: 5180,
+    port: 5101,
     strictPort: true,
     proxy: {
       '/api': {
-        target: 'http://127.0.0.1:8021',
+        target: 'http://127.0.0.1:8004',
         changeOrigin: true,
       },
     },

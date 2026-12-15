@@ -453,6 +453,17 @@ export interface PiggyBankCalendarDay {
   items: PiggyBankDepositItem[];
 }
 
+export interface SharedPiggyBankData {
+  share_code: string;
+  partner: { id: number | string; name: string } | null;
+  my_balance: string;
+  partner_balance?: string;
+  combined_balance: string;
+  formatted_my_balance: string;
+  formatted_partner_balance?: string;
+  formatted_combined_balance: string;
+}
+
 export interface PiggyBankData {
   total_balance: string;
   formatted_balance: string;

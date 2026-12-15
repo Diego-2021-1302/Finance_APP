@@ -4,11 +4,13 @@ namespace App\Http\Controllers\Api\V1;
 
 use App\Http\Controllers\Controller;
 use App\Models\PiggyBankDeposit;
+use App\Models\User;
 use App\Services\MoneyFormatter;
 use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
 use Illuminate\Validation\ValidationException;
 
 class PiggyBankController extends Controller
@@ -158,6 +160,123 @@ class PiggyBankController extends Controller
                 'formatted_new_balance' => $money->dop((string) $newBalance),
             ],
         ], 201);
+    }
+
+    public function shared(Request $request, MoneyFormatter $money): JsonResponse
+    {
+        $user = $request->user();
+        $code = $this->ensureShareCode($user);
+        $partner = $this->getSharePartner($user);
+
+        if (! $partner) {
+            return response()->json(['data' => [
+                'share_code' => $code,
+                'partner' => null,
+                'my_balance' => $this->piggyBalance($user->id),
+                'combined_balance' => $this->piggyBalance($user->id),
+                'formatted_my_balance' => $money->dop($this->piggyBalance($user->id)),
+                'formatted_combined_balance' => $money->dop($this->piggyBalance($user->id)),
+            ]]);
+        }
+
+        $myBalance = $this->piggyBalance($user->id);
+        $partnerBalance = $this->piggyBalance($partner->id);
+        $combined = bcadd($myBalance, $partnerBalance, 2);
+
+        return response()->json(['data' => [
+            'share_code' => $code,
+            'partner' => ['id' => $partner->id, 'name' => $partner->name],
+            'my_balance' => $myBalance,
+            'partner_balance' => $partnerBalance,
+            'combined_balance' => $combined,
+            'formatted_my_balance' => $money->dop($myBalance),
+            'formatted_partner_balance' => $money->dop($partnerBalance),
+            'formatted_combined_balance' => $money->dop($combined),
+        ]]);
+    }
+
+    public function connectShare(Request $request, MoneyFormatter $money): JsonResponse
+    {
+        $validated = $request->validate([
+            'code' => ['required', 'string', 'size:11'],
+        ]);
+
+        $user = $request->user();
+        $code = strtoupper(trim($validated['code']));
+        $partner = User::query()->where('piggy_share_code', $code)->first();
+
+        if (! $partner) {
+            throw ValidationException::withMessages(['code' => ['El código de ahorro compartido no existe.']]);
+        }
+        if ((int) $partner->id === (int) $user->id) {
+            throw ValidationException::withMessages(['code' => ['No puedes vincular tu propia alcancía.']]);
+        }
+
+        DB::table('piggy_bank_shares')
+            ->where('low_user_id', $user->id)->orWhere('high_user_id', $user->id)
+            ->orWhere('low_user_id', $partner->id)->orWhere('high_user_id', $partner->id)
+            ->delete();
+
+        $lowId = min((int) $user->id, (int) $partner->id);
+        $highId = max((int) $user->id, (int) $partner->id);
+        DB::table('piggy_bank_shares')->insert([
+            'low_user_id' => $lowId,
+            'high_user_id' => $highId,
+            'created_at' => now(),
+            'updated_at' => now(),
+        ]);
+
+        return $this->shared($request, $money);
+    }
+
+    public function disconnectShare(Request $request, MoneyFormatter $money): JsonResponse
+    {
+        $user = $request->user();
+        DB::table('piggy_bank_shares')
+            ->where('low_user_id', $user->id)->orWhere('high_user_id', $user->id)
+            ->delete();
+
+        return $this->shared($request, $money);
+    }
+
+    private function ensureShareCode(User $user): string
+    {
+        if ($user->piggy_share_code) {
+            return $user->piggy_share_code;
+        }
+
+        do {
+            $code = 'AH-' . strtoupper(Str::random(8));
+        } while (User::query()->where('piggy_share_code', $code)->exists());
+
+        $user->piggy_share_code = $code;
+        $user->save();
+
+        return $code;
+    }
+
+    private function getSharePartner(User $user): ?User
+    {
+        $share = DB::table('piggy_bank_shares')
+            ->where('low_user_id', $user->id)->orWhere('high_user_id', $user->id)
+            ->first();
+
+        if (! $share) return null;
+
+        $partnerId = (int) $share->low_user_id === (int) $user->id
+            ? $share->high_user_id
+            : $share->low_user_id;
+
+        return User::query()->find($partnerId);
+    }
+
+    private function piggyBalance(int $userId): string
+    {
+        $deposits = (string) (PiggyBankDeposit::query()->where('user_id', $userId)->where('type', 'deposit')->sum('amount') ?: '0.00');
+        $withdrawals = (string) (PiggyBankDeposit::query()->where('user_id', $userId)->whereIn('type', ['withdrawal', 'reset'])->sum('amount') ?: '0.00');
+        $balance = bcsub($deposits, $withdrawals, 2);
+
+        return bccomp($balance, '0.00', 2) < 0 ? '0.00' : $balance;
     }
 
     public function reset(Request $request, MoneyFormatter $money): JsonResponse

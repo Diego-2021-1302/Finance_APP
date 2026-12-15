@@ -5,6 +5,7 @@ namespace Tests\Feature;
 use App\Models\PiggyBankDeposit;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Auth;
 use Tests\TestCase;
 
 class PiggyBankTest extends TestCase
@@ -52,5 +53,49 @@ class PiggyBankTest extends TestCase
         $resetResponse = $this->withToken($token)->postJson('/api/v1/piggy-bank/reset');
         $resetResponse->assertOk();
         $resetResponse->assertJsonPath('data.new_balance', '0.00');
+    }
+
+    public function test_users_can_share_only_their_piggy_bank_totals_reciprocally(): void
+    {
+        $owner = User::factory()->create(['name' => 'Ana']);
+        $partner = User::factory()->create(['name' => 'Luis']);
+
+        PiggyBankDeposit::create([
+            'user_id' => $owner->id,
+            'amount' => '40.00',
+            'type' => 'deposit',
+            'occurred_at' => now(),
+        ]);
+        PiggyBankDeposit::create([
+            'user_id' => $partner->id,
+            'amount' => '60.00',
+            'type' => 'deposit',
+            'occurred_at' => now(),
+        ]);
+
+        $ownerToken = $owner->createToken('owner')->plainTextToken;
+        $ownerShare = $this->withToken($ownerToken)->getJson('/api/v1/piggy-bank/share');
+        $ownerShare->assertOk();
+        $code = $ownerShare->json('data.share_code');
+
+        $partnerToken = $partner->createToken('partner')->plainTextToken;
+        Auth::forgetGuards();
+        $connect = $this->withToken($partnerToken)->postJson('/api/v1/piggy-bank/share/connect', ['code' => $code]);
+        $connect->assertOk();
+        $connect->assertJsonPath('data.partner.name', 'Ana');
+        $connect->assertJsonPath('data.partner_balance', '40.00');
+        $connect->assertJsonPath('data.combined_balance', '100.00');
+
+        Auth::forgetGuards();
+        $ownerView = $this->withToken($ownerToken)->getJson('/api/v1/piggy-bank/share');
+        $ownerView->assertOk();
+        $ownerView->assertJsonPath('data.partner.name', 'Luis');
+        $ownerView->assertJsonPath('data.partner_balance', '60.00');
+        $ownerView->assertJsonPath('data.combined_balance', '100.00');
+
+        Auth::forgetGuards();
+        $disconnect = $this->withToken($ownerToken)->deleteJson('/api/v1/piggy-bank/share');
+        $disconnect->assertOk();
+        $disconnect->assertJsonPath('data.partner', null);
     }
 }

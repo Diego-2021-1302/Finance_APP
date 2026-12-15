@@ -55,8 +55,8 @@
 
 | Azure Service | Role in App | Environment Variable | Default Value (Local) | Classification |
 |---------------|------------|---------------------|----------------------|----------------|
-| Azure App Service (Linux, PHP 8.3) | Host the Laravel REST API and run its scheduled and queued application work | `APP_URL` | `http://localhost:8000` | Essential |
-| Azure Static Web Apps | Host the React single-page application and serve its client-side routes | `VITE_API_BASE_URL` | `http://localhost:8000/api/v1` | Essential |
+| Azure App Service (Linux, PHP 8.3) | Host the Laravel REST API and run its scheduled and queued application work | `APP_URL` | `http://localhost:8004` | Essential |
+| Azure Static Web Apps | Host the React single-page application and serve its client-side routes | `VITE_API_BASE_URL` | `http://localhost:8004/api/v1` | Essential |
 | Azure Database for MySQL Flexible Server | Persist financial records and transactional audit history; support database-backed queues | `DB_HOST` | `127.0.0.1:3306` | Essential |
 
 SMTP is configurable for queued email notifications; no mail-provider service was selected in the requirements.

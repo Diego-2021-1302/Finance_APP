@@ -4,7 +4,7 @@ info:
   version: 1.0.0
   description: Personal finance API. Financial records are scoped to the authenticated user.
 servers:
-  - url: http://localhost:8021
+  - url: http://localhost:8004
 security:
   - bearerAuth: []
 paths:

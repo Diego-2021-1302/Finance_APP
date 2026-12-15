@@ -1,122 +1,265 @@
-{"level":"info","time":"2026-12-02T19:28:57Z","message":"Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps"}
-{"level":"info","time":"2026-12-02T19:28:57Z","message":"Requesting new quick Tunnel on trycloudflare.com..."}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"+--------------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"|  https://tell-elect-inquire-resistance.trycloudflare.com                                   |"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"+--------------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"Version 2026.9.3 (Checksum f096265ec2fcbe9bb6e2d64268db167ced3fcbb83d894bdb9e2fcdb26f2ea7e2)"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"GOOS: windows, GOVersion: go1.26.8, GoArch: amd64"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"Settings: map[ha-connections:1 logfile:cloudflared.log pidfile:cloudflared.pid protocol:quic url:http://localhost:8021]"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"cloudflared will not automatically update on Windows systems."}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"Generated Connector ID: 014a9f1f-d894-4cc4-b5b4-ab6670b9c319"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"Initial protocol quic"}
-{"level":"info","time":"2026-12-02T19:29:01Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
-{"level":"info","time":"2026-12-02T19:29:02Z","message":"ICMP proxy will use 2001:1308:2685:2100::1 in zone Ethernet as source for IPv6"}
-{"level":"info","time":"2026-12-02T19:29:02Z","message":"cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool"}
-{"level":"info","time":"2026-12-02T19:29:02Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
-{"level":"info","event":0,"ip":"2606:4700:a0::9","connIndex":0,"time":"2026-12-02T19:29:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","time":"2026-12-02T19:29:02Z","message":"ICMP proxy will use 2001:1308:2685:2100::1 in zone Ethernet as source for IPv6"}
-{"level":"info","time":"2026-12-02T19:29:02Z","message":"Starting metrics server on 127.0.0.1:20244/metrics"}
-{"level":"error","event":0,"ip":"2606:4700:a0::9","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-02T19:29:07Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a0::9","connIndex":0,"time":"2026-12-02T19:29:07Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::9","connIndex":0,"time":"2026-12-02T19:29:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"+----------------------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|                                      CONNECTIVITY PRE-CHECKS                                       |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"+----------------------------------------------------------------------------------------------------+"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  COMPONENT         TARGET                     STATUS  DETAILS                                      |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully                    |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully                    |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful                   |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  UDP Connectivity  region2.v2.argotunnel.com  FAIL    QUIC connection failed                       |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful                 |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  TCP Connectivity  region2.v2.argotunnel.com  FAIL    HTTP/2 connection is blocked or unreachable  |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable                             |"}
-{"level":"info","time":"2026-12-02T19:29:12Z","message":"|  ERROR: Allow outbound QUIC traffic on port 7844 or use HTTP2.                                     |"}
-{"level":"info","time":"2026-12-02T19:29:13Z","message":"|  ERROR: Allow outbound TCP on port 7844.                                                           |"}
-{"level":"info","time":"2026-12-02T19:29:13Z","message":"|                                                                                                    |"}
-{"level":"info","time":"2026-12-02T19:29:13Z","message":"|  SUMMARY: Environment has critical failures. cloudflared may not be able to establish a tunnel.    |"}
-{"level":"info","time":"2026-12-02T19:29:13Z","message":"+----------------------------------------------------------------------------------------------------+"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"DNS Resolution","target":"region1.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"DNS Resolution","target":"region2.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"UDP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"QUIC connection successful","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"UDP Connectivity","target":"region2.v2.argotunnel.com","status":"fail","details":"QUIC connection failed","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"TCP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"HTTP/2 connection successful","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"TCP Connectivity","target":"region2.v2.argotunnel.com","status":"fail","details":"HTTP/2 connection is blocked or unreachable","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","component":"Cloudflare API","target":"api.cloudflare.com:443","status":"pass","details":"API is reachable","time":"2026-12-02T19:29:13Z","message":"precheck"}
-{"level":"info","run_id":"9a8b7867-a6c8-497d-b56b-a89b28dc2a92","hard_fail":true,"time":"2026-12-02T19:29:13Z","message":"precheck complete"}
-{"level":"error","event":0,"ip":"2606:4700:a8::9","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-02T19:29:13Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::9","connIndex":0,"time":"2026-12-02T19:29:13Z","message":"Retrying connection in up to 4s"}
-{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-02T19:29:14Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"34a1f9ad-e320-4327-b801-ebf64700bb97","connIndex":0,"location":"mia01","ip":"198.41.192.47","protocol":"quic","time":"2026-12-02T19:29:15Z","message":"Registered tunnel connection"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T20:14:08Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T20:29:13Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T21:09:18Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T21:14:23Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T21:19:28Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T21:24:33Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-02T21:29:38Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T02:19:47Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","event":0,"ip":"198.41.192.47","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-03T05:53:44Z","message":"Serve tunnel error"}
-{"level":"info","event":0,"ip":"198.41.192.47","connIndex":0,"time":"2026-12-03T05:53:44Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-03T05:53:45Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"198.41.200.53","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-03T05:53:50Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"198.41.200.53","connIndex":0,"time":"2026-12-03T05:53:50Z","message":"Retrying connection in up to 4s"}
-{"level":"info","event":0,"ip":"2606:4700:a8::5","connIndex":0,"time":"2026-12-03T05:53:53Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"error","event":0,"ip":"2606:4700:a8::5","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-03T05:53:58Z","message":"Failed to dial a quic connection"}
-{"level":"info","event":0,"ip":"2606:4700:a8::5","connIndex":0,"time":"2026-12-03T05:53:58Z","message":"Retrying connection in up to 8s"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-03T05:54:02Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"e6fa6fae-c3dc-41dc-9f34-fec237e86029","connIndex":0,"location":"tpa01","ip":"198.41.200.23","protocol":"quic","time":"2026-12-03T05:54:06Z","message":"Registered tunnel connection"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T07:44:53Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","event":0,"ip":"198.41.200.23","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: Application error 0x0 (remote)","time":"2026-12-03T08:27:15Z","message":"Serve tunnel error"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-03T08:27:15Z","message":"Retrying connection in up to 2s"}
-{"level":"info","event":0,"ip":"198.41.200.23","connIndex":0,"time":"2026-12-03T08:27:16Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
-{"level":"info","event":0,"connection":"b05bf3f2-d21b-46d5-b024-8ef69026c3e7","connIndex":0,"location":"tpa01","ip":"198.41.200.23","protocol":"quic","time":"2026-12-03T08:27:17Z","message":"Registered tunnel connection"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T12:14:59Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T12:25:08Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T12:45:13Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:05:21Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:10:26Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:15:31Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:20:36Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:25:41Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:30:46Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:35:51Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:40:56Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:46:01Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:51:06Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T13:56:11Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:01:16Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:06:21Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:11:26Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:16:31Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:21:36Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:26:41Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:31:46Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:36:51Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:41:56Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:47:01Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:52:06Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T14:57:11Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:02:16Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:07:21Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:12:26Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:17:31Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:22:36Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:27:41Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:32:46Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:37:51Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T15:58:03Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:03:08Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:08:13Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:13:18Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:18:23Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:23:28Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:28:33Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:33:38Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:38:43Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:43:48Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:48:53Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:53:58Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T16:59:03Z","message":"Failed to refresh DNS local resolver"}
-{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-03T17:04:08Z","message":"Failed to refresh DNS local resolver"}
+{"level":"info","time":"2026-12-12T18:01:32Z","message":"Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps"}
+{"level":"info","time":"2026-12-12T18:01:32Z","message":"Requesting new quick Tunnel on trycloudflare.com..."}
+{"level":"info","time":"2026-12-12T18:50:20Z","message":"Thank you for trying Cloudflare Tunnel. Doing so, without a Cloudflare account, is a quick way to experiment and try it out. However, be aware that these account-less Tunnels have no uptime guarantee, are subject to the Cloudflare Online Services Terms of Use (https://www.cloudflare.com/website-terms/), and Cloudflare reserves the right to investigate your use of Tunnels for violations of such terms. If you intend to use Tunnels in production you should use a pre-created named tunnel by following: https://developers.cloudflare.com/cloudflare-one/connections/connect-apps"}
+{"level":"info","time":"2026-12-12T18:50:20Z","message":"Requesting new quick Tunnel on trycloudflare.com..."}
+{"level":"info","time":"2026-12-12T18:50:23Z","message":"+--------------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-12T18:50:23Z","message":"|  Your quick Tunnel has been created! Visit it at (it may take some time to be reachable):  |"}
+{"level":"info","time":"2026-12-12T18:50:23Z","message":"|  https://layers-registered-terrorists-ralph.trycloudflare.com                              |"}
+{"level":"info","time":"2026-12-12T18:50:23Z","message":"+--------------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-12T18:50:23Z","message":"Cannot determine default configuration path. No file [config.yml config.yaml] in [~/.cloudflared ~/.cloudflare-warp ~/cloudflare-warp]"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"Version 2026.9.3 (Checksum f096265ec2fcbe9bb6e2d64268db167ced3fcbb83d894bdb9e2fcdb26f2ea7e2)"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"GOOS: windows, GOVersion: go1.26.8, GoArch: amd64"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"Settings: map[ha-connections:1 logfile:cloudflared.log pidfile:cloudflared.pid protocol:quic url:http://localhost:8004]"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"cloudflared will not automatically update on Windows systems."}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"Generated Connector ID: 98258707-a20c-4db6-a619-65bd9b03cab5"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"Initial protocol quic"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"ICMP proxy will use 2001:1308:279b:d700::1 in zone Ethernet as source for IPv6"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"cloudflared does not support loading the system root certificate pool on Windows. Please use --origin-ca-pool <PATH> to specify the path to the certificate pool"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"ICMP proxy will use 10.0.0.117 as source for IPv4"}
+{"level":"info","event":0,"ip":"2606:4700:a0::3","connIndex":0,"time":"2026-12-12T18:50:24Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"ICMP proxy will use 2001:1308:279b:d700::1 in zone Ethernet as source for IPv6"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"Starting metrics server on 127.0.0.1:64963/metrics"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"+-------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|                               CONNECTIVITY PRE-CHECKS                               |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"+-------------------------------------------------------------------------------------+"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  COMPONENT         TARGET                     STATUS  DETAILS                       |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  DNS Resolution    region1.v2.argotunnel.com  PASS    DNS Resolved successfully     |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  DNS Resolution    region2.v2.argotunnel.com  PASS    DNS Resolved successfully     |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  UDP Connectivity  region1.v2.argotunnel.com  PASS    QUIC connection successful    |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  UDP Connectivity  region2.v2.argotunnel.com  PASS    QUIC connection successful    |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  TCP Connectivity  region1.v2.argotunnel.com  PASS    HTTP/2 connection successful  |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  TCP Connectivity  region2.v2.argotunnel.com  PASS    HTTP/2 connection successful  |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  Cloudflare API    api.cloudflare.com:443     PASS    API is reachable              |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|                                                                                     |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"|  SUMMARY: Environment is healthy. cloudflared will use 'quic' as primary protocol.  |"}
+{"level":"info","time":"2026-12-12T18:50:24Z","message":"+-------------------------------------------------------------------------------------+"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"DNS Resolution","target":"region1.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"DNS Resolution","target":"region2.v2.argotunnel.com","status":"pass","details":"DNS Resolved successfully","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"UDP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"QUIC connection successful","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"UDP Connectivity","target":"region2.v2.argotunnel.com","status":"pass","details":"QUIC connection successful","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"TCP Connectivity","target":"region1.v2.argotunnel.com","status":"pass","details":"HTTP/2 connection successful","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"TCP Connectivity","target":"region2.v2.argotunnel.com","status":"pass","details":"HTTP/2 connection successful","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","component":"Cloudflare API","target":"api.cloudflare.com:443","status":"pass","details":"API is reachable","time":"2026-12-12T18:50:24Z","message":"precheck"}
+{"level":"info","run_id":"5d254224-75f0-473b-8558-92241183d3cc","hard_fail":false,"suggested_protocol":"quic","time":"2026-12-12T18:50:24Z","message":"precheck complete"}
+{"level":"info","event":0,"connection":"3cedd5f9-1e40-4c30-b1a3-2af4b281f52f","connIndex":0,"location":"mia10","ip":"2606:4700:a0::3","protocol":"quic","time":"2026-12-12T18:50:24Z","message":"Registered tunnel connection"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-13T15:10:31Z","message":"Failed to refresh DNS local resolver"}
+{"level":"warn","time":"2026-12-13T18:50:24Z","message":"Your version 2026.9.3 is outdated. We recommend upgrading it to 2026.12.0"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T12:35:42Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T13:20:48Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T13:50:53Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T14:30:58Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T14:51:03Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T14:56:08Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:06:13Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:21:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:26:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:31:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:36:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:41:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:46:45Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:51:50Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T15:56:55Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:02:00Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:07:05Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:12:10Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:17:15Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:22:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:27:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:32:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:37:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:42:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:47:45Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:52:50Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T16:57:55Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:03:00Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:08:05Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:13:10Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:18:15Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:23:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:28:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:33:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T17:38:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:08:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:13:45Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:18:50Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","event":0,"ip":"2606:4700:a0::3","connIndex":0,"error":"datagram manager error: write udp [::]:65369->[2606:4700:a0::3]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-14T18:19:39Z","message":"Serve tunnel error"}
+{"level":"info","event":0,"ip":"2606:4700:a0::3","connIndex":0,"time":"2026-12-14T18:19:39Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::3","connIndex":0,"time":"2026-12-14T18:19:41Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::3","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a0::3]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-14T18:19:41Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::3","connIndex":0,"time":"2026-12-14T18:19:41Z","message":"Retrying connection in up to 4s"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-14T18:19:44Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.67","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-14T18:19:49Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-14T18:19:49Z","message":"Retrying connection in up to 8s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::2","connIndex":0,"time":"2026-12-14T18:19:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::2","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a0::2]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-14T18:19:50Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::2","connIndex":0,"time":"2026-12-14T18:19:50Z","message":"Retrying connection in up to 16s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-14T18:20:04Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::4","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a8::4]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-14T18:20:04Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-14T18:20:04Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-14T18:20:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.233","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-14T18:20:24Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-14T18:20:24Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-14T18:20:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"4c46f3f3-a3db-4e62-908f-b025908258dc","connIndex":0,"location":"atl14","ip":"2606:4700:a8::1","protocol":"quic","time":"2026-12-14T18:20:44Z","message":"Registered tunnel connection"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:23:55Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:29:00Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:34:05Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:39:10Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:44:15Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:49:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"warn","time":"2026-12-14T18:50:27Z","message":"Your version 2026.9.3 is outdated. We recommend upgrading it to 2026.12.0"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:54:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T18:59:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:04:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:09:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:14:45Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:19:50Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:24:55Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:30:00Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:35:05Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:40:10Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:45:15Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:50:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T19:55:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:00:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:05:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:10:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:15:45Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:20:50Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:25:55Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:31:00Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:36:05Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:41:10Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:46:15Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:51:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T20:56:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:01:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:06:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:11:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:16:45Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:21:50Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:26:55Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:32:00Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:37:05Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:42:10Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:47:15Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:52:20Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T21:57:25Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T22:02:30Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T22:07:35Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-14T22:12:40Z","message":"Failed to refresh DNS local resolver"}
+{"level":"error","event":0,"ip":"2606:4700:a8::1","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-15T05:06:18Z","message":"Serve tunnel error"}
+{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-15T05:06:18Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-15T05:06:19Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T05:06:24Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-15T05:06:24Z","message":"Retrying connection in up to 4s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T05:06:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::10","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T05:06:30Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T05:06:30Z","message":"Retrying connection in up to 8s"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T05:06:30Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"9286c89b-ba7a-4874-b1af-abd9c5e07199","connIndex":0,"location":"atl16","ip":"198.41.200.233","protocol":"quic","time":"2026-12-15T05:06:31Z","message":"Registered tunnel connection"}
+{"level":"error","event":0,"ip":"198.41.200.233","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-15T06:15:58Z","message":"Serve tunnel error"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T06:15:58Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"198.41.192.27","connIndex":0,"time":"2026-12-15T06:15:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"6da14c8a-e7b6-437e-8ac8-ebb060065c82","connIndex":0,"location":"mia01","ip":"198.41.192.27","protocol":"quic","time":"2026-12-15T06:15:59Z","message":"Registered tunnel connection"}
+{"level":"error","event":0,"ip":"198.41.192.27","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-15T06:40:41Z","message":"Serve tunnel error"}
+{"level":"info","event":0,"ip":"198.41.192.27","connIndex":0,"time":"2026-12-15T06:40:41Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::9","connIndex":0,"time":"2026-12-15T06:40:42Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::9","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T06:40:47Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::9","connIndex":0,"time":"2026-12-15T06:40:47Z","message":"Retrying connection in up to 4s"}
+{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-15T06:40:47Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T06:40:52Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.7","connIndex":0,"time":"2026-12-15T06:40:52Z","message":"Retrying connection in up to 8s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::1","connIndex":0,"time":"2026-12-15T06:40:59Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"fec93a55-45b5-4c55-b7e4-c0089543fdda","connIndex":0,"location":"atl01","ip":"2606:4700:a0::1","protocol":"quic","time":"2026-12-15T06:41:00Z","message":"Registered tunnel connection"}
+{"level":"error","event":0,"ip":"2606:4700:a0::1","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: timeout: no recent network activity","time":"2026-12-15T07:58:08Z","message":"Serve tunnel error"}
+{"level":"info","event":0,"ip":"2606:4700:a0::1","connIndex":0,"time":"2026-12-15T07:58:08Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T07:58:09Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.67","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:58:14Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T07:58:14Z","message":"Retrying connection in up to 4s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-15T07:58:14Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::5","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:58:19Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::5","connIndex":0,"time":"2026-12-15T07:58:19Z","message":"Retrying connection in up to 8s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-15T07:58:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::1","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:58:28Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::1","connIndex":0,"time":"2026-12-15T07:58:28Z","message":"Retrying connection in up to 16s"}
+{"level":"info","event":0,"ip":"198.41.200.113","connIndex":0,"time":"2026-12-15T07:58:42Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.113","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:58:47Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.113","connIndex":0,"time":"2026-12-15T07:58:47Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.192.167","connIndex":0,"time":"2026-12-15T07:58:50Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.167","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:58:55Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.167","connIndex":0,"time":"2026-12-15T07:58:55Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T07:59:00Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::10","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:59:05Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T07:59:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::7","connIndex":0,"time":"2026-12-15T07:59:33Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:59:38Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::7","connIndex":0,"time":"2026-12-15T07:59:38Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.192.37","connIndex":0,"time":"2026-12-15T07:59:54Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.37","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T07:59:59Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.37","connIndex":0,"time":"2026-12-15T07:59:59Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:00:03Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.233","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:00:08Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:00:08Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-15T08:00:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::4","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:00:39Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-15T08:00:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::8","connIndex":0,"time":"2026-12-15T08:00:43Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::8","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:00:48Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::8","connIndex":0,"time":"2026-12-15T08:00:48Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:00:56Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.233","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:01:01Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:01:01Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::6","connIndex":0,"time":"2026-12-15T08:01:15Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::6","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:01:20Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::6","connIndex":0,"time":"2026-12-15T08:01:20Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:01:36Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.233","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:01:41Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:01:41Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T08:02:08Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.67","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:02:13Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T08:02:13Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::8","connIndex":0,"time":"2026-12-15T08:02:22Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::8","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:02:27Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::8","connIndex":0,"time":"2026-12-15T08:02:27Z","message":"Retrying connection in up to 32s"}
+{"level":"error","error":"lookup region1.v2.argotunnel.com: i/o timeout","time":"2026-12-15T08:02:47Z","message":"Failed to refresh DNS local resolver"}
+{"level":"info","event":0,"ip":"198.41.200.33","connIndex":0,"time":"2026-12-15T08:02:58Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.33","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:03:03Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.33","connIndex":0,"time":"2026-12-15T08:03:03Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-15T08:03:07Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::7","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:03:12Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::7","connIndex":0,"time":"2026-12-15T08:03:12Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-15T08:03:21Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::4","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:03:26Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-15T08:03:26Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.43","connIndex":0,"time":"2026-12-15T08:03:48Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.43","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:03:53Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.43","connIndex":0,"time":"2026-12-15T08:03:53Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T08:04:10Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.67","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:04:15Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T08:04:15Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T08:04:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::10","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a0::10]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-15T08:04:23Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T08:04:23Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-15T08:04:48Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::4","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a8::4]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-15T08:04:48Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::4","connIndex":0,"time":"2026-12-15T08:04:48Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:05:06Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.200.233","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:05:11Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.200.233","connIndex":0,"time":"2026-12-15T08:05:11Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.192.167","connIndex":0,"time":"2026-12-15T08:05:34Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"198.41.192.167","connIndex":0,"error":"failed to dial to edge with quic: timeout: no recent network activity","time":"2026-12-15T08:05:39Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"198.41.192.167","connIndex":0,"time":"2026-12-15T08:05:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-15T08:05:39Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a8::2","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a8::2]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-15T08:05:39Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a8::2","connIndex":0,"time":"2026-12-15T08:05:39Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T08:06:05Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"error","event":0,"ip":"2606:4700:a0::10","connIndex":0,"error":"failed to dial to edge with quic: write udp [::]:65369->[2606:4700:a0::10]:7844: wsasendto: Se ha intentado una operación de socket en una red no accesible.","time":"2026-12-15T08:06:05Z","message":"Failed to dial a quic connection"}
+{"level":"info","event":0,"ip":"2606:4700:a0::10","connIndex":0,"time":"2026-12-15T08:06:05Z","message":"Retrying connection in up to 32s"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T08:06:25Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"b9290f4f-915b-4a60-993b-931921318d04","connIndex":0,"location":"atl12","ip":"198.41.192.67","protocol":"quic","time":"2026-12-15T08:06:26Z","message":"Registered tunnel connection"}
+{"level":"error","event":0,"ip":"198.41.192.67","connIndex":0,"error":"accept stream listener error: failed to accept QUIC stream: Application error 0x0 (remote)","time":"2026-12-15T15:43:22Z","message":"Serve tunnel error"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T15:43:22Z","message":"Retrying connection in up to 2s"}
+{"level":"info","event":0,"ip":"198.41.192.67","connIndex":0,"time":"2026-12-15T15:43:23Z","message":"Tunnel connection curve preferences: [X25519MLKEM768 CurveID(65074) CurveP256]"}
+{"level":"info","event":0,"connection":"e2342cff-4574-4f8c-805b-918be96abd9c","connIndex":0,"location":"atl12","ip":"198.41.192.67","protocol":"quic","time":"2026-12-15T15:43:26Z","message":"Registered tunnel connection"}

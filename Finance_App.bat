@@ -25,20 +25,20 @@ echo   -> [ OK ] Limpieza inicial completada.
 echo.
 
 :: 2. Iniciar Servidor Backend Laravel
-echo [PASO 2/5] Iniciando Servidor Backend Laravel (http://localhost:8021)...
-start "FINANZAS CLARA - SERVIDOR LARAVEL" cmd /k "color 0A && php artisan serve --port=8021"
-echo   -> [ OK ] Servidor Laravel lanzado en puerto 8021.
+echo [PASO 2/5] Iniciando Servidor Backend Laravel (http://localhost:8004)...
+start "FINANZAS CLARA - SERVIDOR LARAVEL" cmd /k "color 0A && php artisan serve --port=8004"
+echo   -> [ OK ] Servidor Laravel lanzado en puerto 8004.
 echo.
 
 :: 3. Iniciar Frontend Dev Server (Vite)
-echo [PASO 3/5] Iniciando Frontend Dev Server (http://10.0.0.117:5180)...
+echo [PASO 3/5] Iniciando Frontend Dev Server (http://10.0.0.117:5101)...
 start "FINANZAS CLARA - FRONTEND DEV (VITE)" cmd /k "color 0E && cd /d C:\dev\Finance_App\Frontend && npm run dev"
-echo   -> [ OK ] Frontend Dev Server lanzado en http://10.0.0.117:5180
+echo   -> [ OK ] Frontend Dev Server lanzado en http://10.0.0.117:5101
 echo.
 
 :: 4. Iniciar Tunel Cloudflare con PID file exclusivo
-echo [PASO 4/5] Levantando Tunel Cloudflare exclusivo para puerto 8021...
-start "FINANZAS CLARA - TUNEL CLOUDFLARE" cmd /k "color 0B && cloudflared.exe tunnel --url http://localhost:8021 --pidfile cloudflared.pid --logfile cloudflared.log"
+echo [PASO 4/5] Levantando Tunel Cloudflare exclusivo para puerto 8004...
+start "FINANZAS CLARA - TUNEL CLOUDFLARE" cmd /k "color 0B && cloudflared.exe tunnel --url http://localhost:8004 --pidfile cloudflared.pid --logfile cloudflared.log"
 echo   -> [ OK ] Tunel Cloudflare lanzado correctamente (PID registrado en cloudflared.pid).
 echo.
 
@@ -54,9 +54,9 @@ echo.
 echo ====================================================================
 echo   [RESUMEN DE ESTADO DE SERVICIOS]
 echo ====================================================================
-echo   - Local Dev Frontend (IP):  http://10.0.0.117:5180
-echo   - Local Dev Frontend:       http://localhost:5180
-echo   - Backend Laravel Local:    http://localhost:8021
+echo   - Local Dev Frontend (IP):  http://10.0.0.117:5101
+echo   - Local Dev Frontend:       http://localhost:5101
+echo   - Backend Laravel Local:    http://localhost:8004
 echo   - App Frontend (Vercel):    https://finance-app-eight-khaki.vercel.app/
 echo   - Registro en Redis:         Procesado arriba
 echo ====================================================================

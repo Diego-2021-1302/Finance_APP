@@ -4,7 +4,8 @@ import {
   Button, Card, Caption1, Dialog, DialogSurface, DialogBody, DialogTitle,
   DialogContent, DialogActions, Field, Input, MessageBar, MessageBarBody,
 } from '@fluentui/react-components';
-import { SparkleRegular } from '@fluentui/react-icons';
+import { SparkleRegular, CopyRegular, DismissRegular } from '@fluentui/react-icons';
+import { UsersRound } from 'lucide-react';
 import { api } from '../api';
 import { LoadingState, ErrorState } from '../components/DataState';
 import { financialAmountClass } from '../utils/money';
@@ -21,6 +22,9 @@ export function PiggyBankPage() {
   const [withdrawNote, setWithdrawNote] = useState('');
   const [error, setError] = useState('');
   const [activeDayDetails, setActiveDayDetails] = useState<PiggyBankCalendarDay | null>(null);
+  const [showShareModal, setShowShareModal] = useState(false);
+  const [shareCodeInput, setShareCodeInput] = useState('');
+  const [shareError, setShareError] = useState('');
 
   const longPressTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
   const isLongPress = useRef(false);
@@ -32,6 +36,10 @@ export function PiggyBankPage() {
     queryFn: () => api.getPiggyBankData(selectedMonth),
   });
   const settingsQuery = useQuery({ queryKey: ['settings'], queryFn: api.getSettings });
+  const sharedQuery = useQuery({
+    queryKey: ['piggy-bank-share'],
+    queryFn: api.getSharedPiggyBank,
+  });
 
   const depositMutation = useMutation({
     mutationFn: (input: { amount: string; type: 'deposit' | 'withdrawal'; note?: string }) =>
@@ -45,6 +53,21 @@ export function PiggyBankPage() {
       await queryClient.invalidateQueries();
     },
     onError: (cause) => setError(cause.message),
+  });
+
+  const connectShareMutation = useMutation({
+    mutationFn: (code: string) => api.connectSharedPiggyBank(code),
+    onSuccess: () => {
+      setShareCodeInput('');
+      setShareError('');
+      void queryClient.invalidateQueries({ queryKey: ['piggy-bank-share'] });
+    },
+    onError: (cause) => setShareError(cause.message),
+  });
+
+  const disconnectShareMutation = useMutation({
+    mutationFn: () => api.disconnectSharedPiggyBank(),
+    onSuccess: () => void queryClient.invalidateQueries({ queryKey: ['piggy-bank-share'] }),
   });
 
   const resetMutation = useMutation({
@@ -121,6 +144,34 @@ export function PiggyBankPage() {
         <MessageBar intent="error" style={{ marginBottom: '16px', borderRadius: '12px', width: '100%', maxWidth: '380px' }}>
           <MessageBarBody>{error}</MessageBarBody>
         </MessageBar>
+      )}
+
+      <button
+        type="button"
+        className={`shared-savings-button ${sharedQuery.data?.partner ? 'is-connected' : ''}`}
+        onClick={() => setShowShareModal(true)}
+        title="Ahorro compartido"
+      >
+        <UsersRound strokeWidth={2.25} />
+        <span>{sharedQuery.data?.partner ? 'Compartido' : 'Ahorro compartido'}</span>
+      </button>
+
+      {sharedQuery.data?.partner && (
+        <button
+          type="button"
+          className="shared-savings-peek"
+          onClick={() => setShowShareModal(true)}
+          aria-label={`Ahorro compartido con ${sharedQuery.data.partner.name}`}
+        >
+          <div className="shared-savings-peek-person">
+            <strong className="shared-savings-peek-name">{sharedQuery.data.partner.name}</strong>
+            <span className="shared-savings-peek-partner">Ahorro: {sharedQuery.data.formatted_partner_balance}</span>
+          </div>
+          <div className="shared-savings-peek-combined">
+            <span>Total ambos</span>
+            <strong>{sharedQuery.data.formatted_combined_balance}</strong>
+          </div>
+        </button>
       )}
 
       {/* Main Piggy Bank Card */}
@@ -299,6 +350,88 @@ export function PiggyBankPage() {
           </div>
         )}
       </Card>
+
+      <Dialog open={showShareModal} onOpenChange={(_, data) => setShowShareModal(data.open)}>
+        <DialogSurface className="piggy-modal-surface shared-savings-modal">
+          <DialogBody>
+            <DialogTitle className="piggy-modal-title">Ahorro compartido</DialogTitle>
+            <DialogContent>
+              <p className="piggy-modal-subtitle">Comparte solo el total disponible. Los movimientos siguen siendo privados.</p>
+
+              <div className="share-code-card">
+                <span>Tu código</span>
+                <div>
+                  <strong>{sharedQuery.data?.share_code ?? 'Generando...'}</strong>
+                  <Button
+                    appearance="subtle"
+                    icon={<CopyRegular />}
+                    aria-label="Copiar código"
+                    onClick={() => {
+                      if (sharedQuery.data?.share_code) void navigator.clipboard?.writeText(sharedQuery.data.share_code);
+                    }}
+                  />
+                </div>
+              </div>
+
+              {sharedQuery.data?.partner ? (
+                <div className="shared-partner-summary">
+                  <div>
+                    <span>Vinculado con</span>
+                    <strong>{sharedQuery.data.partner.name}</strong>
+                  </div>
+                  <div>
+                    <span>Su ahorro</span>
+                    <strong>{sharedQuery.data.formatted_partner_balance}</strong>
+                  </div>
+                  <div className="shared-combined-total">
+                    <span>Total de ambos</span>
+                    <strong>{sharedQuery.data.formatted_combined_balance}</strong>
+                  </div>
+                  <Button
+                    className="shared-disconnect-button"
+                    appearance="subtle"
+                    icon={<DismissRegular />}
+                    onClick={() => disconnectShareMutation.mutate()}
+                    disabled={disconnectShareMutation.isPending}
+                  >
+                    Desvincular
+                  </Button>
+                </div>
+              ) : (
+                <form
+                  className="piggy-form share-connect-form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    setShareError('');
+                    connectShareMutation.mutate(shareCodeInput.trim().toUpperCase());
+                  }}
+                >
+                  <Field label="Código de la otra persona">
+                    <Input
+                      value={shareCodeInput}
+                      onChange={(event) => setShareCodeInput(event.target.value.toUpperCase().slice(0, 11))}
+                      placeholder="AH-XXXXXXXX"
+                      autoComplete="off"
+                    />
+                  </Field>
+                  {shareError && (
+                    <MessageBar intent="error">
+                      <MessageBarBody>{shareError}</MessageBarBody>
+                    </MessageBar>
+                  )}
+                  <Button
+                    appearance="primary"
+                    type="submit"
+                    disabled={shareCodeInput.length !== 11 || connectShareMutation.isPending}
+                  >
+                    {connectShareMutation.isPending ? 'Vinculando...' : 'Vincular ahorro'}
+                  </Button>
+                </form>
+              )}
+            </DialogContent>
+          </DialogBody>
+        </DialogSurface>
+      </Dialog>
 
       {/* MODAL 3: Mostrar Mis Ahorros (Calendario + Resumen) */}
       {showCalendarModal && (

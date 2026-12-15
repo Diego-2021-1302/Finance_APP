@@ -2,8 +2,8 @@
 
 ## Run / build
 
-- Backend: `Backend/`; run from that folder with `php artisan serve --host=0.0.0.0 --port=8021`; port `8021`; health `GET /api/health`; build/runtime check `composer install --no-interaction --prefer-dist`, `php artisan route:list --path=api`; tests `php artisan test`.
-- Frontend: `Frontend/`; install `npm install`; dev `npm run dev` (Vite config binds to `0.0.0.0:5180`); build `npm run build`; test `npm test`.
+- Backend: `Backend/`; run from that folder with `php artisan serve --host=0.0.0.0 --port=8004`; port `8004`; health `GET /api/health`; build/runtime check `composer install --no-interaction --prefer-dist`, `php artisan route:list --path=api`; tests `php artisan test`.
+- Frontend: `Frontend/`; install `npm install`; dev `npm run dev` (Vite config binds to `0.0.0.0:5101`); build `npm run build`; test `npm test`.
 - Compose: root `compose.yaml` starts MySQL 8.4, API, database queue worker, and Laravel scheduler. Docker engine was flagged as not ready during planning; no containers were started.
 
 ## Frontend integration

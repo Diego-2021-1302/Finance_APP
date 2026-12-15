@@ -7,7 +7,7 @@ Laravel 12 / PHP 8.3 REST API for the approved personal-finance plan. The API pr
 1. Copy `.env.example` to `.env`, set MySQL credentials, then run `composer install`.
 2. Set `APP_KEY` with `php artisan key:generate`.
 3. Create/apply schema migrations during integration: `php artisan migrate`.
-4. Start the API: `php artisan serve --host=0.0.0.0 --port=8000`.
+4. Start the API: `php artisan serve --host=0.0.0.0 --port=8004`.
 5. Start queued notifications with `php artisan queue:work`; schedule reminders with `php artisan schedule:work`.
 
 The app expects MySQL 8+, `pdo_mysql`, and `bcmath`. The queue, cache, and sessions use the database in the planned runtime. No financial fixtures or seed data are included.

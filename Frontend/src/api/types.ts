@@ -2,7 +2,7 @@ import type {
   AccountRecord, CalendarEvent, CashFlowReport, CommitmentRecord, DashboardSummary, DebtBalancePoint, DebtCardMovementRecord, DebtPayPeriodHistory, DebtRecord, DebtStatementRecord, ExpenseCategorySummary, ExpenseRecord, FinanceInsights,
   IncomeRecord, Preferences, TransactionRecord, TransferRecord, User, ChatMessageItem,
   Budget, Reserve, ImportedTransaction,
-  PiggyBankData, FinancialPlan, InterestCutHistory, InterestCutReport,
+  PiggyBankData, SharedPiggyBankData, FinancialPlan, InterestCutHistory, InterestCutReport,
 } from '../types';
 
 export interface ApiClient {
@@ -172,5 +172,8 @@ export interface ApiClient {
     new_balance: string;
     formatted_new_balance: string;
   }>;
+  getSharedPiggyBank(): Promise<SharedPiggyBankData>;
+  connectSharedPiggyBank(code: string): Promise<SharedPiggyBankData>;
+  disconnectSharedPiggyBank(): Promise<SharedPiggyBankData>;
   resetPiggyBank(): Promise<{ message: string; new_balance: string; formatted_new_balance: string }>;
 }

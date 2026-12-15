@@ -4,7 +4,7 @@ import { formatDate } from '../utils/date';
 import type {
   AccountRecord, CalendarEvent, CashFlowReport, CommitmentRecord, DashboardSummary, DebtBalancePoint, DebtCardMovementRecord, DebtPayPeriodHistory, DebtRecord, ExpenseCategorySummary, ExpenseRecord, FinanceInsights,
   IncomeRecord, InterestCutHistory, InterestCutReport, Preferences, TransactionRecord, TransferRecord, User,
-  ImportedTransaction, PiggyBankData,
+  ImportedTransaction, PiggyBankData, SharedPiggyBankData,
 } from '../types';
 
 type Envelope<T> = { data: T };
@@ -340,11 +340,19 @@ async function request<T>(path: string, init: RequestInit = {}, isRetry = false)
       const nestedErrorRecord = typeof nestedError === 'object' && nestedError !== null
         ? nestedError as Record<string, unknown>
         : null;
-      const message = typeof payloadRecord?.message === 'string'
-        ? payloadRecord.message
-        : typeof nestedErrorRecord?.message === 'string'
-          ? nestedErrorRecord.message
-          : `La solicitud falló (${response.status})`;
+      const details = nestedErrorRecord?.details;
+      const detailRecord = typeof details === 'object' && details !== null
+        ? details as Record<string, unknown>
+        : null;
+      const codeMessages = Array.isArray(detailRecord?.code)
+        ? detailRecord.code.filter((item): item is string => typeof item === 'string')
+        : [];
+      const message = codeMessages[0]
+        ?? (typeof payloadRecord?.message === 'string'
+          ? payloadRecord.message
+          : typeof nestedErrorRecord?.message === 'string'
+            ? nestedErrorRecord.message
+            : `La solicitud falló (${response.status})`);
       throw new ApiRequestError(message, response.status);
     }
 
@@ -1291,6 +1299,26 @@ export const liveClient: ApiClient = {
     } }>('/piggy-bank/deposits', {
       method: 'POST',
       body: jsonBody(input),
+    });
+    return result.data;
+  },
+
+  async getSharedPiggyBank() {
+    const result = await request<{ data: SharedPiggyBankData }>('/piggy-bank/share');
+    return result.data;
+  },
+
+  async connectSharedPiggyBank(code: string) {
+    const result = await request<{ data: SharedPiggyBankData }>('/piggy-bank/share/connect', {
+      method: 'POST',
+      body: jsonBody({ code }),
+    });
+    return result.data;
+  },
+
+  async disconnectSharedPiggyBank() {
+    const result = await request<{ data: SharedPiggyBankData }>('/piggy-bank/share', {
+      method: 'DELETE',
     });
     return result.data;
   },

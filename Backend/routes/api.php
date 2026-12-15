@@ -139,4 +139,7 @@ Route::post('/commitments/{commitment}/pause', [CommitmentController::class, 'pa
     Route::get('/piggy-bank', [\App\Http\Controllers\Api\V1\PiggyBankController::class, 'index'])->name('piggy-bank.index');
     Route::post('/piggy-bank/deposits', [\App\Http\Controllers\Api\V1\PiggyBankController::class, 'store'])->name('piggy-bank.deposits.store');
     Route::post('/piggy-bank/reset', [\App\Http\Controllers\Api\V1\PiggyBankController::class, 'reset'])->name('piggy-bank.reset');
+    Route::get('/piggy-bank/share', [\App\Http\Controllers\Api\V1\PiggyBankController::class, 'shared'])->name('piggy-bank.share.status');
+    Route::post('/piggy-bank/share/connect', [\App\Http\Controllers\Api\V1\PiggyBankController::class, 'connectShare'])->name('piggy-bank.share.connect');
+    Route::delete('/piggy-bank/share', [\App\Http\Controllers\Api\V1\PiggyBankController::class, 'disconnectShare'])->name('piggy-bank.share.disconnect');
 });
